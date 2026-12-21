@@ -10,9 +10,10 @@ python-multipart
 python-dotenv
 email-validator
 setuptools
-psycopg2
+psycopg[binary]
 # OCR/PDF
 pypdf
+pdfplumber
 python-docx
 # LLM
 transformers

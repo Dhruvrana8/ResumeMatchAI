@@ -19,7 +19,7 @@ uv sync                                    # installs from pyproject.toml/uv.loc
 uv run uvicorn main:app --reload --port 8000
 ```
 
-`pyproject.toml`/`uv.lock` are missing several packages the code actually imports (`pdfplumber`, `python-docx`, `torch`, `transformers`, `accelerate`, `bitsandbytes`, `psycopg2`, `email-validator`, etc.). `requirements.txt` is the real/complete dependency list — if `uv run` fails on a missing import, install the rest with `uv pip install -r requirements.txt` (or just use `pip install -r requirements.txt` in a venv).
+Use `uv` only (no pip). `pyproject.toml`/`uv.lock` are the source of truth; add packages with `uv add <pkg>`. `requirements.txt` is kept in sync as a flat list — if it changes, re-import it with `uv add -r requirements.txt`. The Postgres driver is `psycopg[binary]` (psycopg 3): SQLAlchemy 2.1 maps a plain `postgresql://` URL (the default in `database.py`) to psycopg 3, not psycopg2. Don't add plain `psycopg2` — it fails to build without `pg_config`.
 
 No test suite exists for the backend.
 
