@@ -14,7 +14,7 @@
 ### ✨ Key Features
 
 - **🔐 Authentication**: JWT access + refresh token auth
-- **📄 Resume Upload**: S3-backed document upload with validation (extension, content-type, 10MB cap)
+- **📄 Resume Upload**: S3-backed document upload with validation (extension, content-type, 10MB cap) — *temporarily disabled; the app runs without S3*
 - **🤖 AI-Powered ATS Scoring**: Meta Llama 3.2-3B-Instruct model scores resume vs. job description
 - **🌐 Modern Web UI**: Next.js 16 (App Router) frontend
 
@@ -40,7 +40,7 @@ uv run uvicorn main:app --reload --port 8000
 
 `pyproject.toml`/`uv.lock` are missing several packages the code actually imports (`pdfplumber`, `python-docx`, `torch`, `transformers`, `accelerate`, `bitsandbytes`, `psycopg2`, `email-validator`, etc.). `requirements.txt` is the real/complete dependency list — if `uv run` fails on a missing import, install the rest with `uv pip install -r requirements.txt` (or `pip install -r requirements.txt` in a venv).
 
-Env vars: `DATABASE_URL`, `SECRET_KEY`, `ALGORITHM`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`S3_BUCKET_NAME`, `HUGGING_FACE_API` (for the ATS scoring model).
+Env vars: `DATABASE_URL`, `SECRET_KEY`, `ALGORITHM`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`S3_BUCKET_NAME` (only once S3 upload is re-enabled), `HUGGING_FACE_API` (for the ATS scoring model).
 
 ### frontend (Next.js 16, React 19)
 
