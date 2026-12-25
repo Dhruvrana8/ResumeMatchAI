@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/links/LinkedText";
 import { Progress } from "@/components/ui/progress";
 import type { AtsScoreResult } from "@/types/ats-score";
 import { KeywordTags } from "./KeywordTags";
@@ -24,7 +25,9 @@ function Bullets({ items }: { items: string[] }) {
   return (
     <ul className="type-body max-w-prose list-disc space-y-2 pl-5 marker:text-muted-foreground">
       {items.map((item, index) => (
-        <li key={index}>{item}</li>
+        <li key={index}>
+          <LinkedText text={item} />
+        </li>
       ))}
     </ul>
   );
@@ -43,8 +46,10 @@ function Entries({ items }: { items: Entry[] }) {
       {items.map(({ heading, dates, highlights = [] }, index) => (
         <li key={index} className="space-y-2">
           <div className="flex flex-wrap justify-between gap-x-4 text-sm">
-            <span className="font-semibold text-foreground">
-              {heading.filter(Boolean).join(", ") || strings.notFound}
+            <span className="min-w-0 font-semibold text-foreground">
+              <LinkedText
+                text={heading.filter(Boolean).join(", ") || strings.notFound}
+              />
             </span>
             {dates && <span className="text-muted-foreground">{dates}</span>}
           </div>
@@ -91,7 +96,9 @@ export function AtsScoreResults({ results }: { results: AtsScoreResult }) {
                 value={(item.score / item.max_score) * 100}
                 aria-label={item.label}
               />
-              <p className="text-sm text-muted-foreground">{item.detail}</p>
+              <p className="text-sm text-muted-foreground">
+                <LinkedText text={item.detail} />
+              </p>
             </li>
           ))}
         </ul>

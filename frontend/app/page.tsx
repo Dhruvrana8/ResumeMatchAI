@@ -8,21 +8,24 @@ import { ResultsSection } from "@/components/landing/ResultsSection";
 import { Footer } from "@/components/landing/Footer";
 import { AtsScoreResults } from "@/components/landing/AtsScoreResults";
 import { landingStrings } from "@/components/landing/strings";
-import { ApiClient } from "@/lib/api";
+import { OperationProgress } from "@/components/progress/OperationProgress";
+import { useResumeAnalysis } from "@/hooks/use-resume-analysis";
 
 export default function Dashboard() {
   const [selectedMode, setSelectedMode] = useState<
     "score" | "compare" | "create-resume"
   >("score");
   const [showResults, setShowResults] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
   const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const { progress, analyze, reset } = useResumeAnalysis();
+  const isAnalyzing = progress.status === "running";
 
   const handleFileSelect = (selected: File | null) => {
     setError(null);
+    reset();
     if (selected && !selected.name.toLowerCase().endsWith(".pdf")) {
       setError(landingStrings.upload.pdfOnly);
       return;
@@ -46,45 +49,27 @@ export default function Dashboard() {
     }
 
     setError(null);
-    setIsAnalyzing(true);
     setShowResults(false);
 
-    try {
-      const modeMap = {
-        score: "resume_ats",
-        compare: "resume_vs_jd",
-        "create-resume": "resume_ats", // Fallback or handle appropriately
-      };
+    const results = await analyze(
+      file,
+      selectedMode === "compare" ? jobDescription : null,
+      selectedMode === "compare" ? "resume_vs_jd" : "resume_ats"
+    );
+    if (!results) return;
 
-      const results = await ApiClient.analyzeResume(
-        file,
-        selectedMode === "compare" ? jobDescription : null,
-        modeMap[selectedMode] as "resume_ats" | "resume_vs_jd"
-      );
+    setAnalysisResults(results);
+    setShowResults(true);
 
-      setAnalysisResults(results);
-      setShowResults(true);
-
-      // Scroll to results
-      setTimeout(() => {
-        const reduceMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-        document
-          .getElementById("results-section")
-          ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-      }, 100);
-    } catch (err) {
-      console.error("Analysis failed:", err);
-      // fetch rejects with a TypeError when the backend cannot be reached.
-      setError(
-        err instanceof Error && !(err instanceof TypeError)
-          ? err.message
-          : landingStrings.upload.analysisFailed
-      );
-    } finally {
-      setIsAnalyzing(false);
-    }
+    // Scroll to results
+    setTimeout(() => {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      document
+        .getElementById("results-section")
+        ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    }, 100);
   };
 
   return (
@@ -101,7 +86,10 @@ export default function Dashboard() {
 
         <ModeSelection
           selectedMode={selectedMode}
-          onSelectMode={setSelectedMode}
+          onSelectMode={(mode) => {
+            setSelectedMode(mode);
+            reset();
+          }}
         />
 
         <UploadSection
@@ -113,6 +101,13 @@ export default function Dashboard() {
           jobDescription={jobDescription}
           onFileSelect={handleFileSelect}
           onJobDescriptionChange={setJobDescription}
+        />
+
+        <OperationProgress
+          title={landingStrings.progress.title}
+          successMessage={landingStrings.progress.ready}
+          progress={progress}
+          onRetry={handleAnalyze}
         />
 
         {showResults && analysisResults && (

@@ -18,6 +18,11 @@ LLM_UNAVAILABLE = (
 LLM_TIMEOUT = "The resume analysis took too long. Please try again."
 LLM_BAD_RESPONSE = "The model returned an unusable analysis. Please try again."
 
+INTERNAL_ERROR = "Internal server error during analysis."
+JOB_DESCRIPTION_REQUIRED = (
+    "Job description is required for 'resume_vs_jd' mode."
+)
+
 LABEL_CONTACT = "Contact details"
 LABEL_SECTIONS = "Standard sections"
 LABEL_QUANTIFIED = "Measurable results"

@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/links/TextLink";
 import { landingStrings } from "./strings";
 
 const strings = landingStrings.footer;
@@ -18,17 +19,9 @@ export function Footer() {
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3">
         <span>{strings.connect}</span>
         {LINKS.map(({ label, href }) => (
-          <a
-            key={label}
-            href={href}
-            {...(href.startsWith("http") && {
-              target: "_blank",
-              rel: "noopener noreferrer",
-            })}
-            className="py-1 text-primary underline-offset-4 hover:underline"
-          >
+          <TextLink key={label} href={href} className="py-1">
             {label}
-          </a>
+          </TextLink>
         ))}
       </div>
     </footer>

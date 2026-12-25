@@ -31,8 +31,42 @@ export const landingStrings = {
     tooLarge: "The resume is larger than 5 MB. Please choose a smaller PDF.",
     missingFile: "Please upload a resume first.",
     missingJobDescription: "Please enter a job description.",
-    analysisFailed: "Analysis failed. Please try again.",
     replaceHint: "Click or drop another PDF to replace it",
+  },
+  progress: {
+    title: "Resume analysis",
+    ready: "Your resume analysis is ready!",
+    stages: {
+      uploading: { label: "Upload", message: "Uploading your resume..." },
+      extracting: {
+        label: "Read resume",
+        message: "Extracting resume content...",
+      },
+      organizing: {
+        label: "Find sections",
+        message: "Identifying the sections of your resume...",
+      },
+      analyzing: {
+        label: "Analyze skills and experience",
+        message: "Analyzing your skills and experience...",
+      },
+      rating: {
+        label: "Rate the writing",
+        message: "Rating impact, clarity and evidence...",
+      },
+      recommending: {
+        label: "Write recommendations",
+        message: "Generating personalized recommendations...",
+      },
+      scoring: {
+        label: "Calculate score",
+        message: "Calculating your ATS score...",
+      },
+      comparing: {
+        label: "Compare with job description",
+        message: "Comparing your resume with the job description...",
+      },
+    },
   },
   atsScore: {
     title: "ATS Score",

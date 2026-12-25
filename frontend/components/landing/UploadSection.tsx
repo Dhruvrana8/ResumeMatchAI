@@ -139,9 +139,6 @@ export function UploadSection({
             ? strings.analyzeCompare
             : strings.analyzeScore}
         </Button>
-        <span role="status" className="sr-only">
-          {isAnalyzing ? strings.analyzing : ""}
-        </span>
       </div>
     </section>
   );

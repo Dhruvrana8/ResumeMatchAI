@@ -1,6 +1,7 @@
 """Resume ATS flow, with a fake gateway in place of the llama.cpp servers."""
 
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -86,8 +87,12 @@ class FakeGateway:
         # Everything matches equally except texts mentioning work at Acme.
         return [[1.0, float("Acme" in t or "Job title" in t)] for t in texts]
 
-    async def generate_json(self, system, user, schema):
+    async def generate_json(self, system, user, schema, on_text=None):
         self.prompt = user
+        text = json.dumps(self.output)
+        for end in range(0, len(text), 20):
+            on_text(text[:end])
+        on_text(text)
         return self.output
 
 
@@ -120,6 +125,18 @@ def test_scores_resume_and_drops_invented_terms():
     assert body["ats_score"] == sum(scores.values())
     assert sum(item["max_score"] for item in body["breakdown"]) == 100
     assert all(line in gateway.prompt for line in RESUME)
+
+
+def test_keeps_only_links_found_in_the_resume():
+    output = llm_output()
+    output["personal_information"] |= {
+        "linkedin": "https://www.linkedin.com/in/janedoe/",
+        "github": "https://github.com/janedoe",
+    }
+    body = post(make_pdf(RESUME), gateway=FakeGateway(output)).json()
+    info = body["personal_information"]
+    assert info["linkedin"] == "https://www.linkedin.com/in/janedoe/"
+    assert info["github"] is None
 
 
 @pytest.mark.parametrize(

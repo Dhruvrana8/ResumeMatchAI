@@ -1,3 +1,4 @@
+import { ContactValue } from "@/components/links/ContactValue";
 import { landingStrings } from "./strings";
 
 export function PersonalInformation({
@@ -13,7 +14,11 @@ export function PersonalInformation({
             {key.replaceAll("_", " ")}
           </dt>
           <dd className="font-medium break-words">
-            {value || landingStrings.atsScore.notFound}
+            {value ? (
+              <ContactValue field={key} value={value} />
+            ) : (
+              landingStrings.atsScore.notFound
+            )}
           </dd>
         </div>
       ))}

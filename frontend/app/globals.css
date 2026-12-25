@@ -197,6 +197,17 @@
   --shadow-lg: 0 2px 6px var(--shadow-color), 0 12px 24px var(--shadow-color);
 
   --default-transition-duration: 150ms;
+
+  --animate-indeterminate: indeterminate 1.6s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-70%) scaleX(0.4);
+    }
+    to {
+      transform: translateX(70%) scaleX(0.4);
+    }
+  }
 }
 
 @layer base {
