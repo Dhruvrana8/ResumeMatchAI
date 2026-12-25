@@ -12,8 +12,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { FileText, User, Settings, LogOut, Bell } from "lucide-react";
+import { User, Settings, LogOut, Bell } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { BrandMark } from "@/components/brand-mark";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { commonStrings } from "@/components/strings";
+
+const strings = commonStrings.nav;
+const UNREAD_COUNT = 3;
 
 export function DashboardNav() {
   const router = useRouter();
@@ -24,30 +30,37 @@ export function DashboardNav() {
   };
 
   return (
-    <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+    <nav className="border-b bg-card sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 rounded-md"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold">ResumeMatchAI</span>
+            <BrandMark />
+            <span className="text-lg font-semibold tracking-tight">
+              {commonStrings.brand}
+            </span>
           </Link>
 
           {/* Right side actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeSwitcher />
+
             {/* Notifications */}
-            <Button variant="ghost" size="icon" className="relative">
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="relative"
+              aria-label={strings.notifications(UNREAD_COUNT)}
+            >
               <Bell className="w-5 h-5" />
               <Badge
                 variant="destructive"
                 className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center p-0 text-xs"
               >
-                3
+                {UNREAD_COUNT}
               </Badge>
             </Button>
 
@@ -57,10 +70,11 @@ export function DashboardNav() {
                 <Button
                   variant="ghost"
                   className="relative h-10 w-10 rounded-full"
+                  aria-label={strings.userMenu}
                 >
                   <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/60 text-primary-foreground">
-                      JD
+                    <AvatarFallback className="bg-primary-subtle text-primary font-medium">
+                      {strings.userInitials}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
@@ -68,9 +82,11 @@ export function DashboardNav() {
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">John Doe</p>
+                    <p className="text-sm font-medium leading-none">
+                      {strings.userName}
+                    </p>
                     <p className="text-xs leading-none text-muted-foreground">
-                      john.doe@example.com
+                      {strings.userEmail}
                     </p>
                   </div>
                 </DropdownMenuLabel>
@@ -78,22 +94,23 @@ export function DashboardNav() {
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/profile" className="cursor-pointer">
                     <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <span>{strings.profile}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/settings" className="cursor-pointer">
                     <Settings className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
+                    <span>{strings.settings}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="cursor-pointer text-destructive focus:text-destructive"
+                  variant="destructive"
+                  className="cursor-pointer"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>{strings.logout}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
