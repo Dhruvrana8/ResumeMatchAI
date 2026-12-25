@@ -95,6 +95,18 @@ These classes set no colour. Labels and buttons use `text-sm font-medium`. Add `
 - `ScoreCard` always shows the number, an icon, a text label and the note that the score is an estimate.
 - `KeywordTags` takes `matched`, `partial`, `missing` or `neutral`. The API does not return partial matches yet.
 
+### Progress
+
+- Use `components/progress/OperationProgress.tsx` with the reducer in `lib/progress.ts` for any operation with several stages.
+- `Progress` with a number is a measured value. With `null` it is indeterminate. Never invent a percentage or move the bar with a timer.
+- Keep `OperationProgress` mounted while idle, so screen readers announce its first message.
+
+### Links
+
+- `components/links/TextLink.tsx` is the only style for links out of the app. It adds the new tab, `rel` and screen reader text.
+- Text from a resume or the model goes through `LinkedText`, or `ContactValue` for a contact field. Both validate the URL in `lib/links.ts`.
+- Set `showIcon` only on links that stand alone. Internal routes use `next/link`.
+
 ### Documents
 
 A future resume or PDF preview must keep the document's own colours. Put it on a fixed white page inside a themed frame, and never apply theme tokens to exported files.
