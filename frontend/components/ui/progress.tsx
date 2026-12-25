@@ -20,6 +20,8 @@ function Progress({
 }: React.ComponentProps<typeof ProgressPrimitive.Root> & {
   tone?: keyof typeof progressTones
 }) {
+  // As in Radix, null means that completion cannot be measured.
+  const indeterminate = value === null
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
@@ -33,10 +35,17 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          'h-full w-full flex-1 transition-transform',
+          'h-full w-full flex-1',
+          indeterminate
+            ? 'animate-indeterminate motion-reduce:animate-none motion-reduce:opacity-40'
+            : 'transition-transform',
           progressTones[tone],
         )}
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+        style={
+          indeterminate
+            ? undefined
+            : { transform: `translateX(-${100 - (value || 0)}%)` }
+        }
       />
     </ProgressPrimitive.Root>
   )
