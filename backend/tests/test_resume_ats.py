@@ -127,6 +127,18 @@ def test_scores_resume_and_drops_invented_terms():
     assert all(line in gateway.prompt for line in RESUME)
 
 
+def test_keeps_only_links_found_in_the_resume():
+    output = llm_output()
+    output["personal_information"] |= {
+        "linkedin": "https://www.linkedin.com/in/janedoe/",
+        "github": "https://github.com/janedoe",
+    }
+    body = post(make_pdf(RESUME), gateway=FakeGateway(output)).json()
+    info = body["personal_information"]
+    assert info["linkedin"] == "https://www.linkedin.com/in/janedoe/"
+    assert info["github"] is None
+
+
 @pytest.mark.parametrize(
     ("content", "name", "status", "detail"),
     [

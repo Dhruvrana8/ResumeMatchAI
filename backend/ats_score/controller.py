@@ -68,6 +68,12 @@ class ResumeATSController:
         skills.soft_skills = _grounded(skills.soft_skills, text)
         analysis.keywords = _grounded(analysis.keywords, text)
 
+        # The client makes these clickable, so an invented one must not pass.
+        info = analysis.personal_information
+        info.linkedin = _grounded_link(info.linkedin, text)
+        info.github = _grounded_link(info.github, text)
+        info.portfolio = _grounded_link(info.portfolio, text)
+
         breakdown = score_resume(text, chunks, analysis)
         return ResumeATSResponse(
             ats_score=sum(item.score for item in breakdown),
@@ -95,6 +101,16 @@ def _stage_reporter(on_stage: OnStage) -> Callable[[str], None]:
 def _grounded(terms: list[str], text: str) -> list[str]:
     unique = {term.strip().lower(): term.strip() for term in terms}
     return [term for term in unique.values() if in_text(term, text)]
+
+
+def _grounded_link(link: str | None, text: str) -> str | None:
+    """Keep a link only if the resume has it, in any spelling of the URL."""
+    if not link:
+        return None
+    bare = re.sub(r"^(https?://)?(www\.)?", "", link.strip().lower())
+    # Long URLs wrap across lines in a PDF.
+    found = "".join(bare.split()).rstrip("/") in "".join(text.lower().split())
+    return link if found else None
 
 
 def get_resume_ats_controller() -> ResumeATSController:
