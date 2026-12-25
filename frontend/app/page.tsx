@@ -6,29 +6,46 @@ import { ModeSelection } from "@/components/landing/ModeSelection";
 import { UploadSection } from "@/components/landing/UploadSection";
 import { ResultsSection } from "@/components/landing/ResultsSection";
 import { Footer } from "@/components/landing/Footer";
+import { AtsScoreResults } from "@/components/landing/AtsScoreResults";
+import { landingStrings } from "@/components/landing/strings";
 import { ApiClient } from "@/lib/api";
 
 export default function Dashboard() {
   const [selectedMode, setSelectedMode] = useState<
     "score" | "compare" | "create-resume"
-  >("compare");
+  >("score");
   const [showResults, setShowResults] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
   const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFileSelect = (selected: File | null) => {
+    setError(null);
+    if (selected && !selected.name.toLowerCase().endsWith(".pdf")) {
+      setError(landingStrings.upload.pdfOnly);
+      return;
+    }
+    if (selected && selected.size > 5 * 1024 * 1024) {
+      setError(landingStrings.upload.tooLarge);
+      return;
+    }
+    setFile(selected);
+  };
 
   const handleAnalyze = async () => {
     if (!file) {
-      alert("Please upload a resume first.");
+      setError(landingStrings.upload.missingFile);
       return;
     }
 
     if (selectedMode === "compare" && !jobDescription) {
-      alert("Please enter a job description.");
+      setError(landingStrings.upload.missingJobDescription);
       return;
     }
 
+    setError(null);
     setIsAnalyzing(true);
     setShowResults(false);
 
@@ -54,9 +71,14 @@ export default function Dashboard() {
           .getElementById("results-section")
           ?.scrollIntoView({ behavior: "smooth" });
       }, 100);
-    } catch (error) {
-      console.error("Analysis failed:", error);
-      alert("Analysis failed. Please try again.");
+    } catch (err) {
+      console.error("Analysis failed:", err);
+      // fetch rejects with a TypeError when the backend cannot be reached.
+      setError(
+        err instanceof Error && !(err instanceof TypeError)
+          ? err.message
+          : landingStrings.upload.analysisFailed
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -93,14 +115,28 @@ export default function Dashboard() {
               onAnalyze={handleAnalyze}
               isAnalyzing={isAnalyzing}
               mode={selectedMode}
-              onFileSelect={setFile}
+              file={file}
+              onFileSelect={handleFileSelect}
               onJobDescriptionChange={setJobDescription}
             />
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-foreground"
+            >
+              {error}
+            </p>
+          )}
+
           {showResults && analysisResults && (
             <div id="results-section" className="animate-slide-up">
-              <ResultsSection results={analysisResults} />
+              {"breakdown" in analysisResults ? (
+                <AtsScoreResults results={analysisResults} />
+              ) : (
+                <ResultsSection results={analysisResults} />
+              )}
             </div>
           )}
         </div>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { landingStrings } from "./strings";
 
 interface UploadSectionProps {
   onAnalyze: () => void;
   isAnalyzing: boolean;
   mode: "score" | "compare" | "create-resume";
+  file: File | null;
   onFileSelect: (file: File | null) => void;
   onJobDescriptionChange: (text: string) => void;
 }
@@ -14,6 +15,7 @@ export function UploadSection({
   onAnalyze,
   isAnalyzing,
   mode,
+  file,
   onFileSelect,
   onJobDescriptionChange,
 }: UploadSectionProps) {
@@ -23,6 +25,8 @@ export function UploadSection({
     if (e.target.files && e.target.files[0]) {
       onFileSelect(e.target.files[0]);
     }
+    // Lets the same file be chosen again after a rejection.
+    e.target.value = "";
   };
 
   return (
@@ -60,6 +64,7 @@ export function UploadSection({
             <input
               type="file"
               accept=".pdf"
+              aria-label="Resume (PDF)"
               onChange={handleFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
@@ -70,10 +75,12 @@ export function UploadSection({
                 </span>
               </div>
               <p className="mb-2 text-sm text-foreground font-medium">
-                Click to upload or drag and drop
+                {file ? file.name : "Click to upload or drag and drop"}
               </p>
               <p className="text-xs text-muted-foreground">
-                PDF files only (MAX. 5MB)
+                {file
+                  ? landingStrings.upload.replaceHint
+                  : "PDF files only (MAX. 5MB)"}
               </p>
             </div>
             {/* Visual indicator for hover state handled by CSS helper or just default interactions */}
