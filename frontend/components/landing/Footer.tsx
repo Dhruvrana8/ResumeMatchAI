@@ -1,32 +1,36 @@
+import { landingStrings } from "./strings";
+
+const strings = landingStrings.footer;
+
+const LINKS = [
+  {
+    label: strings.linkedin,
+    href: "https://www.linkedin.com/in/dhruv-rana-bb94661b4/",
+  },
+  { label: strings.github, href: "https://github.com/Dhruvrana8" },
+  { label: strings.email, href: "mailto:dhruvrana4@gmail.com" },
+];
+
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-gray-200 dark:border-border-dark py-8 text-center text-sm text-slate-500 dark:text-slate-500">
-      <p>© 2025 Resume ATS Scanner. All rights reserved.</p>
-      <p className="mt-2">
-        Feel free to connect:
-        <a
-          href="https://www.linkedin.com/in/dhruv-rana-bb94661b4/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-2 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          LinkedIn
-        </a>
-        <a
-          href="https://github.com/Dhruvrana8"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-2 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          GitHub
-        </a>
-        <a
-          href="mailto:dhruvrana4@gmail.com"
-          className="ml-2 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          Email
-        </a>
-      </p>
+    <footer className="mt-auto border-t px-4 py-8 text-center text-sm text-muted-foreground">
+      <p>{strings.copyright}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3">
+        <span>{strings.connect}</span>
+        {LINKS.map(({ label, href }) => (
+          <a
+            key={label}
+            href={href}
+            {...(href.startsWith("http") && {
+              target: "_blank",
+              rel: "noopener noreferrer",
+            })}
+            className="py-1 text-primary underline-offset-4 hover:underline"
+          >
+            {label}
+          </a>
+        ))}
+      </div>
     </footer>
   );
 }

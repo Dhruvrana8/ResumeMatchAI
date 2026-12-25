@@ -1,75 +1,65 @@
 "use client";
 
+import { Gauge, GitCompareArrows, Lock } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { landingStrings } from "./strings";
+
+const strings = landingStrings.modes;
+
+type Mode = "score" | "compare" | "create-resume";
+
 interface ModeSelectionProps {
-  selectedMode: "score" | "compare" | "create-resume";
-  onSelectMode: (mode: "score" | "compare" | "create-resume") => void;
+  selectedMode: Mode;
+  onSelectMode: (mode: Mode) => void;
 }
+
+const MODES = [
+  { mode: "score", label: strings.score, Icon: Gauge, disabled: false },
+  {
+    mode: "compare",
+    label: strings.compare,
+    Icon: GitCompareArrows,
+    disabled: false,
+  },
+  {
+    mode: "create-resume",
+    label: strings.createResume,
+    Icon: Lock,
+    disabled: true,
+  },
+] as const;
 
 export function ModeSelection({
   selectedMode,
   onSelectMode,
 }: ModeSelectionProps) {
   return (
-    <div className="flex justify-center w-full">
-      <div className="relative inline-flex p-1.5 bg-muted/30 backdrop-blur-sm rounded-xl border border-white/5">
-        {/* Animated Background Pill */}
-        <div
-          className={`absolute top-1.5 bottom-1.5 rounded-lg bg-card border border-white/5 shadow-sm transition-all duration-300 ease-out`}
-          style={{
-            left: selectedMode === "compare" ? "33.33%" : "6px",
-            width: "calc(33.33% - 6px)",
-            transform: selectedMode === "compare" ? "translateX(-3px)" : "none",
-          }}
-        />
-
-        <button
-          onClick={() => onSelectMode("score")}
-          className={`
-            relative z-10 flex-1 px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center gap-2
-            ${
-              selectedMode === "score"
-                ? "text-primary"
-                : "text-muted-foreground hover:text-foreground"
-            }
-          `}
-        >
-          <span className="material-symbols-outlined text-[18px]">speed</span>
-          Resume ATS Score
-        </button>
-
-        <button
-          onClick={() => onSelectMode("compare")}
-          className={`
-            relative z-10 flex-1 px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center gap-2
-            ${
-              selectedMode === "compare"
-                ? "text-indigo-400"
-                : "text-muted-foreground hover:text-foreground"
-            }
-          `}
-        >
-          <span className="material-symbols-outlined text-[18px]">
-            compare_arrows
-          </span>
-          Resume vs Job Description
-        </button>
-
-        <button
-          onClick={() => {}}
-          disabled={true}
-          className={`
-            relative z-10 flex-1 px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center gap-2
-            ${
-              selectedMode === "create-resume"
-                ? "create-resume"
-                : "text-muted-foreground hover:text-foreground"
-            }
-          `}
-        >
-          <span className="material-symbols-outlined">lock</span>
-          Create Resume
-        </button>
-      </div>
+    <div
+      role="group"
+      aria-label={strings.groupLabel}
+      className="mx-auto flex w-full flex-col gap-1 rounded-lg border bg-muted p-1 sm:w-fit sm:flex-row"
+    >
+      {MODES.map(({ mode, label, Icon, disabled }) => {
+        const isSelected = mode === selectedMode;
+        return (
+          <button
+            key={mode}
+            type="button"
+            disabled={disabled}
+            aria-pressed={isSelected}
+            onClick={() => onSelectMode(mode)}
+            className={cn(
+              "flex min-h-10 items-center justify-center gap-2 rounded-md border border-transparent px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+              isSelected
+                ? "border-border bg-card text-primary shadow-xs"
+                : "text-muted-foreground enabled:hover:text-foreground"
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {label}
+          </button>
+        );
+      })}
     </div>
   );
 }

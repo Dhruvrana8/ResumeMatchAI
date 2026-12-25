@@ -16,6 +16,7 @@ pypdf
 pdfplumber
 python-docx
 # LLM
+httpx
 transformers
 torch
 accelerate

@@ -19,7 +19,9 @@ from auth.utils import (
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+)
 async def signup(user_data: UserCreate, db: Session = Depends(get_db)):
     """
     Create a new user account.
@@ -28,7 +30,9 @@ async def signup(user_data: UserCreate, db: Session = Depends(get_db)):
     - **password**: Minimum 8 characters with at least one letter and one digit
     """
     # Check if user already exists
-    existing_user = db.query(User).filter(User.email == user_data.email).first()
+    existing_user = (
+        db.query(User).filter(User.email == user_data.email).first()
+    )
     if existing_user:
         raise UserAlreadyExistError()
     
@@ -53,8 +57,10 @@ async def login(user_credentials: UserLogin, db: Session = Depends(get_db)):
     - **email**: User's email address
     - **password**: User's password
     """
-    user = authenticate_user(db, user_credentials.email, user_credentials.password)
-    
+    user = authenticate_user(
+        db, user_credentials.email, user_credentials.password
+    )
+
     if not user:
         raise UserNotFoundError()
     
@@ -100,7 +106,9 @@ async def refresh_token(refresh_token: str, db: Session = Depends(get_db)):
     }
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_profile(current_user: User = Depends(get_current_user)):
+async def get_current_user_profile(
+    current_user: User = Depends(get_current_user),
+):
     """
     Get current authenticated user's profile.
     

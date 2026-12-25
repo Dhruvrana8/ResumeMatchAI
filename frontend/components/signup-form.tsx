@@ -9,12 +9,21 @@ import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, Check, X } from "lucide-react";
+import { signupStrings } from "@/app/signup/strings";
+
+const strings = signupStrings.form;
 
 interface PasswordStrength {
   score: number;
   label: string;
-  color: string;
+  tone: "error" | "warning" | "success";
 }
+
+const TONE_TEXT = {
+  error: "text-destructive",
+  warning: "text-warning",
+  success: "text-success",
+};
 
 function calculatePasswordStrength(password: string): PasswordStrength {
   let score = 0;
@@ -26,10 +35,10 @@ function calculatePasswordStrength(password: string): PasswordStrength {
   if (/[0-9]/.test(password)) score += 15;
   if (/[^a-zA-Z0-9]/.test(password)) score += 15;
 
-  if (score < 40) return { score, label: "Weak", color: "bg-red-500" };
-  if (score < 70) return { score, label: "Fair", color: "bg-orange-500" };
-  if (score < 90) return { score, label: "Good", color: "bg-yellow-500" };
-  return { score, label: "Strong", color: "bg-green-500" };
+  if (score < 40) return { score, label: strings.weak, tone: "error" };
+  if (score < 70) return { score, label: strings.fair, tone: "warning" };
+  if (score < 90) return { score, label: strings.good, tone: "success" };
+  return { score, label: strings.strong, tone: "success" };
 }
 
 export function SignupForm() {
@@ -43,14 +52,14 @@ export function SignupForm() {
   const [passwordStrength, setPasswordStrength] = useState<PasswordStrength>({
     score: 0,
     label: "",
-    color: "",
+    tone: "error",
   });
 
   useEffect(() => {
     if (password) {
       setPasswordStrength(calculatePasswordStrength(password));
     } else {
-      setPasswordStrength({ score: 0, label: "", color: "" });
+      setPasswordStrength({ score: 0, label: "", tone: "error" });
     }
   }, [password]);
 
@@ -62,19 +71,19 @@ export function SignupForm() {
     try {
       // Validation
       if (!name || !email || !password || !confirmPassword) {
-        setError("Please fill in all fields");
+        setError(strings.missingFields);
         setIsLoading(false);
         return;
       }
 
       if (password !== confirmPassword) {
-        setError("Passwords do not match");
+        setError(strings.noMatch);
         setIsLoading(false);
         return;
       }
 
       if (password.length < 8) {
-        setError("Password must be at least 8 characters");
+        setError(strings.tooShort);
         setIsLoading(false);
         return;
       }
@@ -85,7 +94,7 @@ export function SignupForm() {
       // Navigate to dashboard
       router.push("/dashboard");
     } catch (err) {
-      setError("An error occurred. Please try again.");
+      setError(strings.failed);
       setIsLoading(false);
     }
   };
@@ -99,11 +108,11 @@ export function SignupForm() {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="name">Full Name</Label>
+          <Label htmlFor="name">{strings.name}</Label>
           <Input
             id="name"
             type="text"
-            placeholder="John Doe"
+            placeholder={strings.namePlaceholder}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -113,11 +122,11 @@ export function SignupForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{strings.email}</Label>
           <Input
             id="email"
             type="email"
-            placeholder="you@example.com"
+            placeholder={strings.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -127,11 +136,11 @@ export function SignupForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{strings.password}</Label>
           <Input
             id="password"
             type="password"
-            placeholder="••••••••"
+            placeholder={strings.passwordPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -143,37 +152,34 @@ export function SignupForm() {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">
-                  Password strength:
+                  {strings.strength}
                 </span>
                 <span
-                  className={`font-medium ${
-                    passwordStrength.label === "Weak"
-                      ? "text-red-500"
-                      : passwordStrength.label === "Fair"
-                      ? "text-orange-500"
-                      : passwordStrength.label === "Good"
-                      ? "text-yellow-500"
-                      : "text-green-500"
-                  }`}
+                  className={`font-medium ${TONE_TEXT[passwordStrength.tone]}`}
                 >
                   {passwordStrength.label}
                 </span>
               </div>
-              <Progress value={passwordStrength.score} className="h-1.5" />
+              <Progress
+                value={passwordStrength.score}
+                tone={passwordStrength.tone}
+                aria-label={strings.strength}
+                className="h-1.5"
+              />
               <p className="text-xs text-muted-foreground">
-                Use 8+ characters with a mix of letters, numbers & symbols
+                {strings.strengthHint}
               </p>
             </div>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">{strings.confirmPassword}</Label>
           <div className="relative">
             <Input
               id="confirmPassword"
               type="password"
-              placeholder="••••••••"
+              placeholder={strings.passwordPlaceholder}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
@@ -183,9 +189,17 @@ export function SignupForm() {
             {confirmPassword && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {passwordsMatch ? (
-                  <Check className="w-5 h-5 text-green-500" />
+                  <Check
+                    className="size-5 text-success"
+                    role="img"
+                    aria-label={strings.match}
+                  />
                 ) : (
-                  <X className="w-5 h-5 text-red-500" />
+                  <X
+                    className="size-5 text-destructive"
+                    role="img"
+                    aria-label={strings.noMatch}
+                  />
                 )}
               </div>
             )}
@@ -197,15 +211,15 @@ export function SignupForm() {
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Creating account...
+            {strings.submitting}
           </>
         ) : (
-          "Create account"
+          strings.submit
         )}
       </Button>
 
       <p className="text-xs text-center text-muted-foreground">
-        By signing up, you agree to our Terms of Service and Privacy Policy
+        {strings.terms}
       </p>
     </form>
   );

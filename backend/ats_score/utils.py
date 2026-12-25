@@ -64,7 +64,9 @@ def extract_json(text: str) -> dict:
 
     raise ValueError("Incomplete JSON object found")
 
-async def analyze_resume(file: UploadFile, job_description: str, mode: str) -> dict:
+async def analyze_resume(
+    file: UploadFile, job_description: str, mode: str
+) -> dict:
     """
     Analyze the resume based on the selected mode.
     """
@@ -75,57 +77,18 @@ async def analyze_resume(file: UploadFile, job_description: str, mode: str) -> d
         raise HTTPException(status_code=400, detail=str(e))
 
     if not resume_text:
-        raise HTTPException(status_code=400, detail="Could not extract text from resume.")
+        raise HTTPException(
+            status_code=400, detail="Could not extract text from resume."
+        )
 
     # 2. Select Prompt based on Mode
-    if mode == "resume_ats":
-        prompt = f"""
-You are an intelligent and strict ATS (Applicant Tracking System) engine.
-Your task is to analyze resumes based on the selected MODE.
-
---------------------
-GLOBAL RULES:
---------------------
-- Use ONLY the provided inputs.
-- Do NOT hallucinate or assume missing information.
-- If data is not found, return null or empty arrays.
-- Return ONLY valid JSON.
-- Do NOT include explanations, comments, or extra text.
-- Follow the JSON schema EXACTLY as defined below.
-
---------------------
-MODE: "resume_ats"
-Purpose: Extract structured personal information and skills from the resume.
-
-Required Output JSON Schema:
-{{
-    "personal_information": {{
-    "full_name": null,
-    "email": null,
-    "phone": null,
-    "location": null,
-    "linkedin": null,
-    "github": null,
-    "portfolio": null
-    }},
-    "skills": {{
-    "technical_skills": [],
-    "soft_skills": []
-    }}
-}}
-
---------------------
-INPUT DATA:
---------------------
-RESUME TEXT:
-\"\"\"
-{resume_text[:10000]}
-\"\"\"
-"""
-    elif mode == "resume_vs_jd":
+    if mode == "resume_vs_jd":
         if not job_description:
-             raise HTTPException(status_code=400, detail="Job description is required for 'resume_vs_jd' mode.")
-        
+            raise HTTPException(
+                status_code=400,
+                detail="Job description is required for 'resume_vs_jd' mode.",
+            )
+
         prompt = f"""
 You are an intelligent and strict ATS (Applicant Tracking System) engine.
 Your task is to analyze resumes based on the selected MODE.
@@ -174,7 +137,7 @@ JOB DESCRIPTION:
 \"\"\"
 {job_description[:5000]}
 \"\"\"
-"""
+"""  # noqa: E501
     else:
         raise HTTPException(status_code=400, detail=f"Invalid mode: {mode}")
 
@@ -186,4 +149,6 @@ JOB DESCRIPTION:
         return result
     except Exception as e:
         logger.error(f"Analysis failed: {e}")
-        raise HTTPException(status_code=500, detail="Failed to analyze resume.")
+        raise HTTPException(
+            status_code=500, detail="Failed to analyze resume."
+        )

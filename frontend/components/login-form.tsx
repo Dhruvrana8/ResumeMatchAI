@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 
+import { loginStrings } from "@/app/login/strings";
 import { loginController } from "@/workflow/auth/login/controller";
+
+const strings = loginStrings.form;
 
 export function LoginForm() {
   const router = useRouter();
@@ -27,7 +30,7 @@ export function LoginForm() {
     try {
       // Basic validation
       if (!email || !password) {
-        setError("Please fill in all fields");
+        setError(strings.missingFields);
         setIsLoading(false);
         return;
       }
@@ -46,7 +49,7 @@ export function LoginForm() {
         setIsLoading(false);
       }
     } catch (err) {
-      setError("An error occurred. Please try again.");
+      setError(strings.failed);
       setIsLoading(false);
     }
   };
@@ -54,18 +57,18 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <Alert variant="destructive" className="w-full flex items-center">
+        <Alert variant="destructive" className="flex items-center">
           {error}
         </Alert>
       )}
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{strings.email}</Label>
           <Input
             id="email"
             type="email"
-            placeholder="you@example.com"
+            placeholder={strings.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -76,19 +79,18 @@ export function LoginForm() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{strings.password}</Label>
             <Link
               href="/forgot-password"
               className="text-sm text-primary hover:underline"
-              tabIndex={-1}
             >
-              Forgot password?
+              {strings.forgotPassword}
             </Link>
           </div>
           <Input
             id="password"
             type="password"
-            placeholder="••••••••"
+            placeholder={strings.passwordPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -102,10 +104,10 @@ export function LoginForm() {
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Signing in...
+            {strings.submitting}
           </>
         ) : (
-          "Sign in"
+          strings.submit
         )}
       </Button>
     </form>

@@ -1,0 +1,32 @@
+export const signupStrings = {
+  page: {
+    title: "Create an account",
+    description: "Start optimizing your resume with AI",
+    prompt: "Already have an account?",
+    linkLabel: "Sign in",
+  },
+  form: {
+    name: "Full Name",
+    namePlaceholder: "John Doe",
+    email: "Email",
+    emailPlaceholder: "you@example.com",
+    password: "Password",
+    passwordPlaceholder: "••••••••",
+    confirmPassword: "Confirm Password",
+    strength: "Password strength:",
+    strengthHint: "Use 8+ characters with a mix of letters, numbers & symbols",
+    weak: "Weak",
+    fair: "Fair",
+    good: "Good",
+    strong: "Strong",
+    match: "Passwords match",
+    noMatch: "Passwords do not match",
+    tooShort: "Password must be at least 8 characters",
+    missingFields: "Please fill in all fields",
+    failed: "An error occurred. Please try again.",
+    submit: "Create account",
+    submitting: "Creating account...",
+    terms:
+      "By signing up, you agree to our Terms of Service and Privacy Policy",
+  },
+};

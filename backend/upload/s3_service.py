@@ -28,8 +28,11 @@ class S3Service:
     def __init__(self):
         """Initialize S3 client."""
         if not all([AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_BUCKET_NAME]):
-            raise ValueError("AWS credentials and bucket name must be configured in .env file")
-        
+            raise ValueError(
+                "AWS credentials and bucket name must be configured "
+                "in .env file"
+            )
+
         self.s3_client = boto3.client(
             's3',
             aws_access_key_id=AWS_ACCESS_KEY_ID,
@@ -53,7 +56,10 @@ class S3Service:
         if file_ext not in ALLOWED_EXTENSIONS:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"File type not allowed. Allowed types: {', '.join(ALLOWED_EXTENSIONS)}"
+                detail=(
+                    "File type not allowed. Allowed types: "
+                    f"{', '.join(ALLOWED_EXTENSIONS)}"
+                ),
             )
         
         # Check content type
@@ -62,8 +68,10 @@ class S3Service:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid content type. Allowed types: PDF, DOCX"
             )
-    
-    async def upload_file(self, file: UploadFile, user_id: int) -> tuple[str, int]:
+
+    async def upload_file(
+        self, file: UploadFile, user_id: int
+    ) -> tuple[str, int]:
         """
         Upload file to S3 bucket.
         
@@ -88,7 +96,10 @@ class S3Service:
         if file_size > MAX_FILE_SIZE:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"File size exceeds maximum allowed size of {MAX_FILE_SIZE / (1024*1024)}MB"
+                detail=(
+                    "File size exceeds maximum allowed size of "
+                    f"{MAX_FILE_SIZE / (1024 * 1024)}MB"
+                ),
             )
         
         # Generate unique S3 key
@@ -116,8 +127,10 @@ class S3Service:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Failed to upload file to S3: {str(e)}"
             )
-    
-    def generate_presigned_url(self, s3_key: str, expiration: int = 3600) -> str:
+
+    def generate_presigned_url(
+        self, s3_key: str, expiration: int = 3600
+    ) -> str:
         """
         Generate a presigned URL for accessing a file.
         

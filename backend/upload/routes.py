@@ -10,18 +10,23 @@ from upload.s3_service import s3_service
 
 router = APIRouter(prefix="/upload", tags=["Document Upload"])
 
-@router.post("/document", response_model=DocumentUploadResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/document",
+    response_model=DocumentUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def upload_document(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
     Upload a single resume document.
-    
+
     - **file**: PDF or DOCX file (max 10MB)
-    
-    Requires authentication. File will be uploaded to S3 and metadata stored in database.
+
+    Requires authentication. File will be uploaded to S3 and metadata stored
+    in database.
     """
     # Upload file to S3
     s3_key, file_size = await s3_service.upload_file(file, current_user.id)
@@ -57,8 +62,10 @@ async def get_user_documents(
     
     Requires authentication. Returns list of documents with metadata.
     """
-    documents = db.query(Document).filter(Document.user_id == current_user.id).all()
-    
+    documents = (
+        db.query(Document).filter(Document.user_id == current_user.id).all()
+    )
+
     # Add presigned URLs to documents
     response_documents = []
     for doc in documents:
@@ -85,8 +92,9 @@ async def get_document(
 ):
     """
     Get a specific document by ID.
-    
-    Requires authentication. Returns document metadata and presigned URL for download.
+
+    Requires authentication. Returns document metadata and presigned URL for
+    download.
     """
     document = db.query(Document).filter(
         Document.id == document_id,
@@ -113,11 +121,13 @@ async def get_document(
         presigned_url=presigned_url
     )
 
-@router.delete("/document/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/document/{document_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 async def delete_document(
     document_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
     Delete a document.

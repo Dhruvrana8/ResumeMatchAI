@@ -31,13 +31,16 @@ async def extract_text_from_file(file: UploadFile) -> str:
             text = content.decode("utf-8")
             
         else:
-            raise ValueError("Unsupported file format. Please upload PDF, DOCX, or TXT.")
-            
+            raise ValueError(
+                "Unsupported file format. Please upload PDF, DOCX, or TXT."
+            )
+
     except Exception as e:
         logger.error(f"Error extracting text from {filename}: {e}")
         raise ValueError(f"Failed to extract text: {str(e)}")
-    
+
     finally:
-        await file.seek(0) # Reset file pointer if needed elsewhere, though usually consumed here
-        
+        # Reset file pointer if needed elsewhere, though usually consumed here
+        await file.seek(0)
+
     return text.strip()

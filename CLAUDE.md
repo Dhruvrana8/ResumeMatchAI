@@ -21,7 +21,16 @@ uv run uvicorn main:app --reload --port 8000
 
 Use `uv` only (no pip). `pyproject.toml`/`uv.lock` are the source of truth; add packages with `uv add <pkg>`. `requirements.txt` is kept in sync as a flat list — if it changes, re-import it with `uv add -r requirements.txt`. The Postgres driver is `psycopg[binary]` (psycopg 3): SQLAlchemy 2.1 maps a plain `postgresql://` URL (the default in `database.py`) to psycopg 3, not psycopg2. Don't add plain `psycopg2` — it fails to build without `pg_config`.
 
-No test suite exists for the backend.
+`uv run pytest` runs the resume ATS tests (`tests/`), which fake the LLM. The rest of the backend has no tests.
+
+The resume ATS score needs two local llama.cpp servers:
+
+```bash
+llama-server -m <chat-model>.gguf -c 16384 -np 1 --port 8080
+llama-server -hf CompendiumLabs/bge-small-en-v1.5-gguf:Q8_0 --embedding --port 8081
+```
+
+Override with `LLAMA_CPP_URL`, `LLAMA_CPP_EMBEDDING_URL` and `LLAMA_CPP_TIMEOUT` (seconds, default 300).
 
 ### frontend (Next.js 16, React 19)
 
@@ -43,7 +52,8 @@ Feature-package layout: `auth/`, `upload/`, `ats_score/`, each with `routes.py` 
 
 - **auth**: JWT access+refresh tokens (`auth/utils.py`). Passwords are SHA-256 pre-hashed before bcrypt (`_prepare_password`) specifically to dodge bcrypt's 72-byte input limit — don't "simplify" this away. `SECRET_KEY`/`ALGORITHM`/token TTLs come from env vars with insecure defaults; real deployments must override `SECRET_KEY`.
 - **upload** (**currently disabled**: the router import/include in `main.py` is commented out, so the app runs without S3 and `/upload/*` is not served; uncomment both lines to re-enable): `upload/s3_service.py` is a singleton (`s3_service`) instantiated at import time and raises immediately if `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`S3_BUCKET_NAME` aren't set — importing this module without S3 env configured will crash the app at startup. Validates extension + content-type + 10MB size cap before upload; documents are tracked in Postgres (`Document` model) with the S3 key, and presigned URLs are generated on read.
-- **ats_score**: `ats_score/llm.py` lazily loads `meta-llama/Llama-3.2-3B-Instruct` via `transformers.pipeline` (gated HF model, needs `HUGGING_FACE_API`) and picks device (cuda/mps/cpu) at runtime. `ats_score/utils.py` builds one of two prompts depending on `mode` (`resume_ats` = extract personal info/skills; `resume_vs_jd` = score against a job description) and then has to recover JSON from the raw model output via a hand-rolled brace-matching parser (`extract_json`/`fix_json_str`) since the LLM doesn't reliably emit clean JSON — expect this parsing step to be fragile and a common source of bugs when changing prompts.
+- **ats_score, `resume_ats` mode** (PDF only, nothing stored): `controller.py` runs `resume_pdf.py` (text) → `sections.py` (chunk, then label by heading or embedding) → `llama_gateway.py` (all llama.cpp calls, output constrained to the `LLMResumeAnalysis` schema) → `scoring.py` (60 points from code checks, 40 from LLM ratings). Every chunk goes to the LLM; embeddings only label chunks whose heading is not recognised. Terms the LLM lists that are absent from the resume text are dropped before scoring.
+- **ats_score, `resume_vs_jd` mode** (older flow): `ats_score/llm.py` lazily loads `meta-llama/Llama-3.2-3B-Instruct` via `transformers.pipeline` (gated HF model, needs `HUGGING_FACE_API`) and picks device (cuda/mps/cpu) at runtime. `ats_score/utils.py` builds the prompt and then has to recover JSON from the raw model output via a hand-rolled brace-matching parser (`extract_json`/`fix_json_str`) since the LLM doesn't reliably emit clean JSON — expect this parsing step to be fragile and a common source of bugs when changing prompts.
 
 ### frontend
 
@@ -51,5 +61,7 @@ Two different patterns coexist for calling the backend — know which one a give
 
 1. **`lib/api.ts`** — a plain `ApiClient` using `fetch` and `NEXT_PUBLIC_API_URL`. Used by the resume-analysis flow (`ats_score/analyze`).
 2. **`frontend/workflow/<feature>/<action>/`** — a controller/gateway/types split (`controller.ts` = business logic, `api_gateway.ts` = the actual `axios` call, `*.types.ts`) imported via the `@/workflow/...` path alias. Used by auth (e.g. `workflow/auth/login/`). Note `api_gateway.ts` hardcodes `baseURL: "http://localhost:8000"` rather than reading `NEXT_PUBLIC_API_URL` — inconsistent with `lib/api.ts`.
+
+**Design system:** read `frontend/DESIGN_SYSTEM.md` before any UI work. All colours, radii, shadows and type styles are tokens in `app/globals.css` with light and dark values; components never hardcode a colour or check which theme is active. Themes are managed by `next-themes` (`components/theme-provider.tsx`).
 
 UI components under `components/ui/` are shadcn/Radix primitives; `components.json` configures shadcn generation. App routes: `app/login`, `app/signup`, `app/dashboard`.
