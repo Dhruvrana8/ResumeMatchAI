@@ -1,5 +1,32 @@
 export const landingStrings = {
+  header: { title: "Resume ATS Scanner" },
+  hero: {
+    title: "Optimize Your Resume",
+    description:
+      "Tailor your resume to any job description with AI-powered insights and ATS scoring.",
+  },
+  modes: {
+    groupLabel: "Analysis type",
+    score: "Resume ATS Score",
+    compare: "Resume vs Job Description",
+    createResume: "Create Resume",
+  },
+  estimateNote:
+    "This score is an estimate. It does not guarantee selection by an employer.",
   upload: {
+    title: "Upload Documents",
+    resumeLabel: "Resume (PDF)",
+    prompt: "Click to upload or drag and drop",
+    dropNow: "Drop your PDF here",
+    requirements: "PDF only, up to 5 MB",
+    jobDescriptionLabel: "Job Description",
+    jobDescriptionPlaceholder:
+      "Paste the full job description here to compare keywords...",
+    characters: (count: number) =>
+      `${count.toLocaleString("en")} ${count === 1 ? "character" : "characters"}`,
+    analyzing: "Analyzing...",
+    analyzeCompare: "Analyze & Compare",
+    analyzeScore: "Calculate Score",
     pdfOnly: "Only PDF resumes are supported.",
     tooLarge: "The resume is larger than 5 MB. Please choose a smaller PDF.",
     missingFile: "Please upload a resume first.",
@@ -25,5 +52,33 @@ export const landingStrings = {
     projects: "Projects",
     certifications: "Certifications",
     notFound: "Not found",
+  },
+  jobMatch: {
+    heading: "Analysis Results",
+    title: "ATS Match Score",
+    good: "Good Match",
+    average: "Average",
+    poor: "Poor Match",
+    matchedCount: "Keywords matched",
+    missingCount: "Keywords missing",
+    formatting: "Formatting score",
+    matched: "Matched Keywords",
+    missing: "Missing Keywords",
+    missingHint:
+      "Add the ones that reflect your real experience, using the same wording.",
+    none: "None",
+  },
+  profile: {
+    heading: "Extracted Profile",
+    noTechnicalSkills: "No technical skills extracted",
+    noSoftSkills: "No soft skills extracted",
+    unknown: "Unknown result format",
+  },
+  footer: {
+    copyright: "© 2025 Resume ATS Scanner. All rights reserved.",
+    connect: "Feel free to connect:",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    email: "Email",
   },
 };

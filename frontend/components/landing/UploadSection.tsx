@@ -1,12 +1,23 @@
 "use client";
 
+import { useState } from "react";
+import { FileCheck, Loader2, Upload } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { landingStrings } from "./strings";
+
+const strings = landingStrings.upload;
 
 interface UploadSectionProps {
   onAnalyze: () => void;
   isAnalyzing: boolean;
   mode: "score" | "compare" | "create-resume";
   file: File | null;
+  error: string | null;
+  jobDescription: string;
   onFileSelect: (file: File | null) => void;
   onJobDescriptionChange: (text: string) => void;
 }
@@ -16,10 +27,14 @@ export function UploadSection({
   isAnalyzing,
   mode,
   file,
+  error,
+  jobDescription,
   onFileSelect,
   onJobDescriptionChange,
 }: UploadSectionProps) {
+  const [isDragging, setIsDragging] = useState(false);
   const isCompareMode = mode === "compare";
+  const DropIcon = file ? FileCheck : Upload;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -30,113 +45,104 @@ export function UploadSection({
   };
 
   return (
-    <div className="glass-panel rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-primary/5">
-      <div className="p-1 border-b border-white/5 bg-white/5 px-6 py-4 flex items-center justify-between">
-        <h3 className="font-bold text-foreground flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary">
-            upload_file
-          </span>
-          Upload Documents
-        </h3>
-        {mode === "score" && (
-          <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-            ATS Score Mode
-          </span>
-        )}
-        {mode === "compare" && (
-          <span className="text-xs font-medium px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-            Comparison Mode
-          </span>
-        )}
-      </div>
+    <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <h2 className="type-card-title border-b px-6 py-4">{strings.title}</h2>
 
       <div
-        className={`p-6 grid gap-8 ${
-          isCompareMode ? "md:grid-cols-2" : "md:grid-cols-1 max-w-2xl mx-auto"
-        }`}
+        className={cn(
+          "grid gap-6 p-6",
+          isCompareMode ? "md:grid-cols-2" : "mx-auto max-w-2xl"
+        )}
       >
-        {/* File Upload Area */}
         <div className="flex flex-col gap-3">
-          <label className="text-sm font-semibold text-muted-foreground">
-            Resume (PDF)
-          </label>
-          <div className="group relative flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-muted hover:border-primary/50 rounded-xl bg-card hover:bg-card/80 transition-all cursor-pointer">
+          <Label htmlFor="resume-file">{strings.resumeLabel}</Label>
+          {/* The transparent input covers the area, so it takes clicks and drops. */}
+          <div
+            onDragOver={() => setIsDragging(true)}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={() => setIsDragging(false)}
+            className={cn(
+              "relative flex h-64 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-input bg-background px-4 text-center transition-colors hover:border-primary hover:bg-primary-subtle has-focus-visible:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-card",
+              file && "border-solid border-success",
+              error && !file && "border-destructive",
+              isDragging && "border-solid border-primary bg-primary-subtle"
+            )}
+          >
             <input
+              id="resume-file"
               type="file"
               accept=".pdf"
-              aria-label="Resume (PDF)"
+              aria-describedby="resume-file-hint"
+              disabled={isAnalyzing}
               onChange={handleFileChange}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
-            <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4 transition-transform group-hover:scale-105 duration-300">
-              <div className="size-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4 shadow-inner">
-                <span className="material-symbols-outlined text-4xl">
-                  cloud_upload
-                </span>
-              </div>
-              <p className="mb-2 text-sm text-foreground font-medium">
-                {file ? file.name : "Click to upload or drag and drop"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {file
-                  ? landingStrings.upload.replaceHint
-                  : "PDF files only (MAX. 5MB)"}
-              </p>
-            </div>
-            {/* Visual indicator for hover state handled by CSS helper or just default interactions */}
+            <DropIcon
+              className={cn(
+                "mb-3 size-8",
+                file && !isDragging ? "text-success" : "text-primary"
+              )}
+              aria-hidden="true"
+            />
+            <p className="max-w-full text-sm font-medium break-words">
+              {isDragging ? strings.dropNow : file ? file.name : strings.prompt}
+            </p>
+            <p
+              id="resume-file-hint"
+              className="type-caption text-subtle-foreground"
+            >
+              {file ? strings.replaceHint : strings.requirements}
+            </p>
           </div>
         </div>
 
-        {/* Job Description Text Area - Only for compare mode */}
         {isCompareMode && (
-          <div className="flex flex-col gap-3 h-full animate-fade-in">
-            <label className="text-sm font-semibold text-muted-foreground">
-              Job Description
-            </label>
-            <div className="relative flex-1">
-              <textarea
+          <div className="flex flex-col gap-3">
+            <Label htmlFor="job-description">
+              {strings.jobDescriptionLabel}
+            </Label>
+            <div>
+              <Textarea
+                id="job-description"
+                value={jobDescription}
                 onChange={(e) => onJobDescriptionChange(e.target.value)}
-                className="w-full h-64 p-4 rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none resize-none transition-all text-sm leading-relaxed"
-                placeholder="Paste the full job description here to compare keywords..."
-              ></textarea>
-              <div className="absolute bottom-3 right-3 text-xs text-muted-foreground bg-black/20 backdrop-blur-sm px-2 py-1 rounded">
-                0 characters
-              </div>
+                className="field-sizing-fixed h-64 resize-none p-4 leading-relaxed"
+                placeholder={strings.jobDescriptionPlaceholder}
+              />
+              <p className="type-caption mt-2 text-right text-muted-foreground tabular-nums">
+                {strings.characters(jobDescription.length)}
+              </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Action Footer */}
-      <div className="px-6 py-5 bg-black/20 border-t border-white/5 flex justify-end">
-        <button
+      <div className="flex flex-col gap-4 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+        {error && (
+          <Alert variant="destructive" className="block flex-1 py-2">
+            {error}
+          </Alert>
+        )}
+        <Button
+          size="lg"
           onClick={onAnalyze}
           disabled={isAnalyzing}
-          className={`
-            w-full md:w-auto flex items-center justify-center gap-2 
-            bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 
-            text-white font-bold py-3 px-8 rounded-xl 
-            shadow-lg shadow-primary/25 transition-all 
-            hover:shadow-primary/40 active:scale-[0.98] 
-            disabled:opacity-70 disabled:cursor-not-allowed
-            ${isAnalyzing ? "animate-pulse" : ""}
-          `}
+          aria-busy={isAnalyzing}
+          className="w-full sm:w-auto"
         >
-          {isAnalyzing ? (
-            <>
-              <span className="material-symbols-outlined animate-spin text-[20px]">
-                sync
-              </span>
-              Analyzing...
-            </>
-          ) : (
-            <>
-              <span className="material-symbols-outlined">analytics</span>
-              {isCompareMode ? "Analyze & Compare" : "Calculate Score"}
-            </>
+          {isAnalyzing && (
+            <Loader2 className="animate-spin" aria-hidden="true" />
           )}
-        </button>
+          {isAnalyzing
+            ? strings.analyzing
+            : isCompareMode
+            ? strings.analyzeCompare
+            : strings.analyzeScore}
+        </Button>
+        <span role="status" className="sr-only">
+          {isAnalyzing ? strings.analyzing : ""}
+        </span>
       </div>
-    </div>
+    </section>
   );
 }

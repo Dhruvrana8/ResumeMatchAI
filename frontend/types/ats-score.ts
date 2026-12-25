@@ -28,3 +28,27 @@ export interface AtsScoreResult {
   strengths: string[];
   improvements: string[];
 }
+
+export interface JobMatchResult {
+  ats_score: number;
+  keyword_match: {
+    matched_count: number;
+    total_keywords: number;
+    matched_keywords: string[];
+    missing_keywords: string[];
+  };
+  formatting_score: number;
+}
+
+export type ExtractedProfileResult = Pick<
+  AtsScoreResult,
+  "personal_information" | "skills"
+>;
+
+export type ScoreTone = "success" | "warning" | "error";
+
+/** Lowest score for each band; anything under `average` is the lowest band. */
+export interface ScoreThresholds {
+  good: number;
+  average: number;
+}

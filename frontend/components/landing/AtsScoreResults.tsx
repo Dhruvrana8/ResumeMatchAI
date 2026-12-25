@@ -1,43 +1,28 @@
-import type { ReactNode } from "react";
 import { Progress } from "@/components/ui/progress";
 import type { AtsScoreResult } from "@/types/ats-score";
+import { KeywordTags } from "./KeywordTags";
+import { Panel } from "./Panel";
+import { PersonalInformation } from "./PersonalInformation";
+import { ScoreCard } from "./ScoreCard";
+import { ATS_THRESHOLDS, getScoreTone } from "./score-tone";
 import { landingStrings } from "./strings";
 
 const strings = landingStrings.atsScore;
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="glass-panel rounded-2xl p-6">
-      <h4 className="text-lg font-semibold mb-4 text-primary">{title}</h4>
-      {children}
-    </section>
-  );
-}
+const VERDICTS = {
+  success: strings.good,
+  warning: strings.average,
+  error: strings.poor,
+};
 
 function NotFound() {
   return <p className="text-sm text-muted-foreground">{strings.notFound}</p>;
 }
 
-function Tags({ items }: { items: string[] }) {
-  if (items.length === 0) return <NotFound />;
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map((item, index) => (
-        <li
-          key={index}
-          className="px-3 py-1 rounded-md text-sm font-medium bg-primary/10 text-foreground border border-primary/20"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Bullets({ items }: { items: string[] }) {
   if (items.length === 0) return <NotFound />;
   return (
-    <ul className="list-disc pl-5 space-y-2 text-sm text-foreground">
+    <ul className="type-body max-w-prose list-disc space-y-2 pl-5 marker:text-muted-foreground">
       {items.map((item, index) => (
         <li key={index}>{item}</li>
       ))}
@@ -70,25 +55,20 @@ function Entries({ items }: { items: Entry[] }) {
   );
 }
 
-function verdict(score: number) {
-  if (score >= 75) return strings.good;
-  return score >= 50 ? strings.average : strings.poor;
-}
-
 export function AtsScoreResults({ results }: { results: AtsScoreResult }) {
   const { ats_score, breakdown, personal_information, skills } = results;
+  const tone = getScoreTone(ats_score, ATS_THRESHOLDS);
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="grid gap-6 md:grid-cols-3">
-        <section className="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-          <h3 className="text-sm font-medium text-muted-foreground">
-            {strings.title}
-          </h3>
-          <p className="text-7xl font-black text-foreground my-2">{ats_score}</p>
-          <p className="text-sm text-muted-foreground">{strings.outOf}</p>
-          <p className="mt-3 font-semibold text-primary">{verdict(ats_score)}</p>
-        </section>
+      <h2 className="type-section-title">{landingStrings.jobMatch.heading}</h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        <ScoreCard
+          title={strings.title}
+          score={ats_score}
+          tone={tone}
+          verdict={VERDICTS[tone]}
+        />
 
         <div className="md:col-span-2">
           <Panel title={strings.improvements}>
@@ -103,7 +83,7 @@ export function AtsScoreResults({ results }: { results: AtsScoreResult }) {
             <li key={item.id} className="space-y-2">
               <div className="flex justify-between text-sm font-medium text-foreground">
                 <span>{item.label}</span>
-                <span>
+                <span className="tabular-nums">
                   {item.score}/{item.max_score}
                 </span>
               </div>
@@ -122,28 +102,17 @@ export function AtsScoreResults({ results }: { results: AtsScoreResult }) {
       </Panel>
 
       <Panel title={strings.personalInformation}>
-        <dl className="grid gap-4 text-sm sm:grid-cols-2">
-          {Object.entries(personal_information).map(([key, value]) => (
-            <div key={key} className="min-w-0">
-              <dt className="text-muted-foreground capitalize">
-                {key.replaceAll("_", " ")}
-              </dt>
-              <dd className="font-medium text-foreground break-words">
-                {value || strings.notFound}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <PersonalInformation values={personal_information} />
       </Panel>
 
       <Panel title={strings.keywords}>
-        <Tags items={results.keywords} />
+        <KeywordTags items={results.keywords} />
       </Panel>
       <Panel title={strings.technicalSkills}>
-        <Tags items={skills.technical_skills} />
+        <KeywordTags items={skills.technical_skills} />
       </Panel>
       <Panel title={strings.softSkills}>
-        <Tags items={skills.soft_skills} />
+        <KeywordTags items={skills.soft_skills} />
       </Panel>
 
       <Panel title={strings.experience}>
