@@ -20,7 +20,9 @@ SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
 # Optionally you can use a separate secret for refresh tokens:
 # REFRESH_SECRET_KEY = os.getenv("REFRESH_SECRET_KEY", SECRET_KEY)
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+)
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
 # Password hashing
@@ -65,20 +67,25 @@ def get_password_hash(password: str) -> str:
 def _ensure_subject_in_payload(data: dict) -> str:
     """
     Helper: ensure there is a 'sub' (subject) in the payload.
-    Accepts common alternatives like 'email' or 'username' and returns the subject.
+    Accepts common alternatives like 'email' or 'username' and returns the
+    subject.
     Raises ValueError if subject cannot be derived.
     """
     sub = data.get("sub") or data.get("email") or data.get("username")
     if not sub:
         raise ValueError(
-            "Token payload must include 'sub' (subject) or 'email'/'username' key."
+            "Token payload must include 'sub' (subject) or "
+            "'email'/'username' key."
         )
     return str(sub)
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(
+    data: dict, expires_delta: Optional[timedelta] = None
+) -> str:
     """
-    Create a JWT access token. The provided `data` must include 'sub' (or 'email'/'username').
+    Create a JWT access token. The provided `data` must include 'sub'
+    (or 'email'/'username').
     """
     to_encode = data.copy()
     # ensure there is a subject claim
@@ -86,16 +93,21 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.utcnow() + timedelta(
+            minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        )
 
     to_encode.update({"exp": expire, "type": "access", "sub": sub})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
 
-def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_refresh_token(
+    data: dict, expires_delta: Optional[timedelta] = None
+) -> str:
     """
-    Create a JWT refresh token. The provided `data` must include 'sub' (or 'email'/'username').
+    Create a JWT refresh token. The provided `data` must include 'sub'
+    (or 'email'/'username').
     """
     to_encode = data.copy()
     sub = _ensure_subject_in_payload(to_encode)
@@ -106,14 +118,16 @@ def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None) 
         expire = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
 
     to_encode.update({"exp": expire, "type": "refresh", "sub": sub})
-    # If you want separate secret for refresh tokens, swap SECRET_KEY with REFRESH_SECRET_KEY here.
+    # If you want separate secret for refresh tokens, swap SECRET_KEY with
+    # REFRESH_SECRET_KEY here.
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
 
 def verify_token(token: str, token_type: str = "access") -> TokenData:
     """
-    Verify and decode a JWT token and return TokenData containing the subject (email).
+    Verify and decode a JWT token and return TokenData containing the subject
+    (email).
     Raises HTTPException(401) on invalid or expired tokens.
     """
     credentials_exception = HTTPException(
@@ -147,7 +161,8 @@ async def get_current_user(
     db: Session = Depends(get_db),
 ) -> User:
     """
-    FastAPI dependency to fetch the current user based on the provided access token.
+    FastAPI dependency to fetch the current user based on the provided access
+    token.
     """
     token = credentials.credentials
     token_data = verify_token(token, token_type="access")
@@ -163,9 +178,12 @@ async def get_current_user(
     return user
 
 
-def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
+def authenticate_user(
+    db: Session, email: str, password: str
+) -> Optional[User]:
     """
-    Authenticate user by email and password. Returns the User if successful, else None.
+    Authenticate user by email and password. Returns the User if successful,
+    else None.
     """
     user = db.query(User).filter(User.email == email).first()
     if not user:

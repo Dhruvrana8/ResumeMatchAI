@@ -17,8 +17,11 @@ Base.metadata.create_all(bind=engine)
 # Initialize FastAPI app
 app = FastAPI(
     title="Resume ATS Scanner API",
-    description="Backend API for Resume ATS Scanner with authentication and document upload",
-    version="1.0.0"
+    description=(
+        "Backend API for Resume ATS Scanner with authentication and "
+        "document upload"
+    ),
+    version="1.0.0",
 )
 
 # CORS Configuration
