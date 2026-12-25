@@ -1,6 +1,7 @@
 """Resume ATS flow, with a fake gateway in place of the llama.cpp servers."""
 
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -86,8 +87,12 @@ class FakeGateway:
         # Everything matches equally except texts mentioning work at Acme.
         return [[1.0, float("Acme" in t or "Job title" in t)] for t in texts]
 
-    async def generate_json(self, system, user, schema):
+    async def generate_json(self, system, user, schema, on_text=None):
         self.prompt = user
+        text = json.dumps(self.output)
+        for end in range(0, len(text), 20):
+            on_text(text[:end])
+        on_text(text)
         return self.output
 
 

@@ -1,11 +1,17 @@
+import asyncio
 import logging
 import json
 import re
 from fastapi import UploadFile, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from .llm import generate_response
+from .progress import OnStage, Stage, ignore_stage
 from .text_extract import extract_text_from_file
 
 logger = logging.getLogger(__name__)
+
+# The local model handles one prompt at a time.
+_llm_lock = asyncio.Lock()
 
 def fix_json_str(s: str) -> str:
     """Clean JSON to prevent model formatting issues"""
@@ -65,12 +71,16 @@ def extract_json(text: str) -> dict:
     raise ValueError("Incomplete JSON object found")
 
 async def analyze_resume(
-    file: UploadFile, job_description: str, mode: str
+    file: UploadFile,
+    job_description: str,
+    mode: str,
+    on_stage: OnStage = ignore_stage,
 ) -> dict:
     """
     Analyze the resume based on the selected mode.
     """
     # 1. Extract Text
+    on_stage(Stage.EXTRACTING)
     try:
         resume_text = await extract_text_from_file(file)
     except ValueError as e:
@@ -142,8 +152,11 @@ JOB DESCRIPTION:
         raise HTTPException(status_code=400, detail=f"Invalid mode: {mode}")
 
     # 3. Call LLM
+    on_stage(Stage.COMPARING)
     try:
-        response_text = generate_response(prompt)
+        # Off the event loop, which must stay free to send progress events.
+        async with _llm_lock:
+            response_text = await run_in_threadpool(generate_response, prompt)
         # logger.info(f"LLM Response: {response_text}") # Debug logging
         result = extract_json(response_text)
         return result
