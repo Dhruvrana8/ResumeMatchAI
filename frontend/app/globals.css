@@ -5,116 +5,286 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --font-display: var(--font-inter), sans-serif;
+/*
+ * Single source of truth for colour, radius, shadow and type.
+ * Change a value here and every component follows. See DESIGN_SYSTEM.md.
+ */
+:root {
+  color-scheme: light;
 
-  /* Modern Palette */
-  --color-primary: #3b82f6; /* Blue 500 */
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #64748b; /* Slate 500 */
-  --color-secondary-foreground: #ffffff;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
 
-  --color-background: #0f172a; /* Slate 900 */
-  --color-foreground: #f8fafc; /* Slate 50 */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-subtle: #eef2ff;
+  --primary-foreground: #ffffff;
 
-  --color-card: #1e293b; /* Slate 800 */
-  --color-card-foreground: #f8fafc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  /* Darker than the proposed #64748b, which is 4.34:1 on --muted. */
+  --muted-foreground: #5b6b82;
+  --subtle-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
 
-  --color-popover: #1e293b;
-  --color-popover-foreground: #f8fafc;
+  --border: #e2e8f0;
+  /* Darker than the proposed #94a3b8, which is 2.56:1 on --card. */
+  --input: #7c8ba1;
+  --ring: #4f46e5;
 
-  --color-muted: #334155;
-  --color-muted-foreground: #94a3b8;
+  --success: #047857;
+  --success-subtle: #ecfdf5;
+  --success-border: #a7f3d0;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --warning-border: #fde68a;
+  --destructive: #b91c1c;
+  --destructive-hover: #991b1b;
+  --destructive-foreground: #ffffff;
+  --destructive-subtle: #fef2f2;
+  --destructive-border: #fecaca;
+  --info: #1d4ed8;
+  --info-subtle: #eff6ff;
+  --info-border: #bfdbfe;
 
-  --color-accent: #1d4ed8; /* Blue 700 */
-  --color-accent-foreground: #ffffff;
+  --chart-1: #4f46e5;
+  --chart-2: #0f766e;
+  --chart-3: #b45309;
+  --chart-4: #be185d;
+  --chart-5: #0369a1;
 
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #4f46e5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2ff;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #4f46e5;
 
-  --color-border: #334155;
-  --color-input: #334155;
-  --color-ring: #3b82f6;
+  --overlay: rgb(15 23 42 / 0.5);
+  --shadow-color: rgb(15 23 42 / 0.08);
+}
 
-  --radius-lg: 0.75rem;
-  --radius-md: 0.5rem;
+.dark {
+  color-scheme: dark;
+
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #27272a;
+  --popover-foreground: #fafafa;
+
+  --primary: #818cf8;
+  --primary-hover: #a5b4fc;
+  --primary-subtle: #1e1b4b;
+  --primary-foreground: #09090b;
+
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --subtle-foreground: #d4d4d8;
+  /* One step above --popover so highlighted menu items stay visible. */
+  --accent: #3f3f46;
+  --accent-foreground: #fafafa;
+
+  --border: #3f3f46;
+  --input: #71717a;
+  --ring: #818cf8;
+
+  --success: #34d399;
+  --success-subtle: #052e22;
+  --success-border: #065f46;
+  --warning: #fbbf24;
+  --warning-subtle: #2e1f05;
+  --warning-border: #78350f;
+  --destructive: #f87171;
+  --destructive-hover: #fca5a5;
+  --destructive-foreground: #09090b;
+  --destructive-subtle: #350f0f;
+  --destructive-border: #7f1d1d;
+  --info: #60a5fa;
+  --info-subtle: #0f1f3d;
+  --info-border: #1e3a8a;
+
+  --chart-1: #818cf8;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #38bdf8;
+
+  --sidebar: #18181b;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #818cf8;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #3f3f46;
+  --sidebar-ring: #818cf8;
+
+  --overlay: rgb(0 0 0 / 0.65);
+  --shadow-color: rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-border: var(--destructive-border);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
+
   --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
 
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
-  --animate-slide-up: slide-up 0.5s ease-out forwards;
+  --shadow-xs: 0 1px 2px var(--shadow-color);
+  --shadow-sm: 0 1px 2px var(--shadow-color), 0 1px 3px var(--shadow-color);
+  --shadow-md: 0 1px 3px var(--shadow-color), 0 4px 10px var(--shadow-color);
+  --shadow-lg: 0 2px 6px var(--shadow-color), 0 12px 24px var(--shadow-color);
 
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
   }
 
-  @keyframes slide-up {
-    from {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
-/* Base Styles */
-body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-display);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/* Type scale. Sizes and weights only, so colour stays with the component. */
+@utility type-page-title {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 
-/* Modern Utilities */
-@layer utilities {
-  .glass-panel {
-    @apply backdrop-blur-md border border-white/10 shadow-xl;
-    background-color: rgba(30, 41, 59, 0.7); /* Fallback/Base for glass */
-  }
-
-  .glass-button {
-    @apply transition-all duration-300 hover:bg-white/10 active:scale-95;
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-500;
-  }
-
-  /* Material Symbols are good to keep if used previously */
-  .material-symbols-outlined {
-    font-family: "Material Symbols Outlined";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    display: inline-block;
-    line-height: 1;
-    text-transform: none;
-    letter-spacing: normal;
-    word-wrap: normal;
-    white-space: nowrap;
-    direction: ltr;
+  @media (width >= 48rem) {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
   }
 }
 
-/* Custom scrollbar */
+@utility type-section-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility type-card-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+@utility type-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@utility type-score {
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-background);
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-muted);
+  background: var(--input);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted-foreground);
+  background: var(--muted-foreground);
 }
