@@ -1,5 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status,
+    UploadFile,
+    File,
+    Form,
+)
 from sqlalchemy.orm import Session
+from .controller import ResumeATSController, get_resume_ats_controller
+from .resume_pdf import MAX_FILE_BYTES
 from .utils import analyze_resume
 from database import get_db
 import logging
@@ -13,11 +23,12 @@ async def get_ats_score(
     file: UploadFile = File(...),
     job_description: str = Form(None),
     mode: str = Form("resume_ats"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    controller: ResumeATSController = Depends(get_resume_ats_controller),
 ):
     """
     Analyze resume based on the selected mode:
-    - 'resume_ats': Extract info
+    - 'resume_ats': Extract the resume's contents and score it (PDF only)
     - 'resume_vs_jd': Compare with Job Description
     """
     logger.info(f"Received request: mode={mode}, filename={file.filename}")
@@ -29,6 +40,11 @@ async def get_ats_score(
         )
 
     try:
+        if mode == "resume_ats":
+            # One extra byte is enough to detect a file over the limit.
+            content = await file.read(MAX_FILE_BYTES + 1)
+            return await controller.analyze(file.filename or "", content)
+
         result = await analyze_resume(file, job_description, mode)
         return result
     except HTTPException as he:
