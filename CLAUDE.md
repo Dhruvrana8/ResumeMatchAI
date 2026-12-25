@@ -62,4 +62,6 @@ Two different patterns coexist for calling the backend — know which one a give
 1. **`lib/api.ts`** — a plain `ApiClient` using `fetch` and `NEXT_PUBLIC_API_URL`. Used by the resume-analysis flow (`ats_score/analyze`).
 2. **`frontend/workflow/<feature>/<action>/`** — a controller/gateway/types split (`controller.ts` = business logic, `api_gateway.ts` = the actual `axios` call, `*.types.ts`) imported via the `@/workflow/...` path alias. Used by auth (e.g. `workflow/auth/login/`). Note `api_gateway.ts` hardcodes `baseURL: "http://localhost:8000"` rather than reading `NEXT_PUBLIC_API_URL` — inconsistent with `lib/api.ts`.
 
+**Design system:** read `frontend/DESIGN_SYSTEM.md` before any UI work. All colours, radii, shadows and type styles are tokens in `app/globals.css` with light and dark values; components never hardcode a colour or check which theme is active. Themes are managed by `next-themes` (`components/theme-provider.tsx`).
+
 UI components under `components/ui/` are shadcn/Radix primitives; `components.json` configures shadcn generation. App routes: `app/login`, `app/signup`, `app/dashboard`.
