@@ -306,6 +306,21 @@
   resolved "https://registry.yarnpkg.com/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.0.7.tgz#e9e38fcca752902542c25c527e532af71e9ca812"
   integrity sha512-gniPjy55zp5Eg0896qSrf3yB1dw4F/3s8VK1ephdsZZ129j2n6e1WqCbE2YgcKhW9hPB9TVZENugquWJD5x0ug==
 
+"@noble/ciphers@^2.4.0":
+  version "2.5.0"
+  resolved "https://registry.yarnpkg.com/@noble/ciphers/-/ciphers-2.5.0.tgz#375b8d9c5fb73c2d7a7333d4ed3f942ef193ee46"
+  integrity sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==
+
+"@noble/hashes@^2.4.0":
+  version "2.5.1"
+  resolved "https://registry.yarnpkg.com/@noble/hashes/-/hashes-2.5.1.tgz#28ca68ac4244b2f989330d09c70d9d9e28acf594"
+  integrity sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==
+
+"@pdfmake/svg-to-pdfkit@~0.2.0":
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/@pdfmake/svg-to-pdfkit/-/svg-to-pdfkit-0.2.0.tgz#3766549c264890ed97cbe12a4aac3fa4e26735fc"
+  integrity sha512-wDfCqF2XQXyWIEOLZZcZSGGmeWw+idJaaBS6jRHUZsak3nMtotniNBbkDj9GNeOmLM34Ewktm45vzHnWuZTSBQ==
+
 "@radix-ui/number@1.1.0":
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@radix-ui/number/-/number-1.1.0.tgz#1e95610461a09cdf8bb05c152e76ca1278d5da46"
@@ -1208,12 +1223,34 @@
   resolved "https://registry.yarnpkg.com/@types/d3-timer/-/d3-timer-3.0.2.tgz#70bbda77dc23aa727413e22e214afa3f0e852f70"
   integrity sha512-Ps3T8E8dZDam6fUyNiMkekK3XUsaUEik+idO9/YjPtfj2qruF8tFBXS7XhtE4iIXBLxhmLjP3SXpLhVf21I9Lw==
 
+"@types/node@*":
+  version "26.6.12"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.12.tgz#955dca42dec0bea2a6898e0fdc52f40171ccabac"
+  integrity sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==
+  dependencies:
+    undici-types "~8.9.0"
+
 "@types/node@^22":
   version "22.19.1"
   resolved "https://registry.yarnpkg.com/@types/node/-/node-22.19.1.tgz#1188f1ddc9f46b4cc3aec76749050b4e1f459b7b"
   integrity sha512-LCCV0HdSZZZb34qifBsyWlUmok6W7ouER+oQIGBScS8EsZsQbrtFTUrDX4hOl+CS6p7cnNC4td+qrSVGSCTUfQ==
   dependencies:
     undici-types "~6.21.0"
+
+"@types/pdfkit@*":
+  version "0.17.7"
+  resolved "https://registry.yarnpkg.com/@types/pdfkit/-/pdfkit-0.17.7.tgz#e2f3c032268d2af946bfe172c9bba405ed94ba53"
+  integrity sha512-VMOZDWw7HtNtLbjIuHIhVArm9PlV0gxpz32jAl1IuXWlIgbr1lKFoTsrtvEzY8a9BIpQJEE5DwNPKD50otTs6g==
+  dependencies:
+    "@types/node" "*"
+
+"@types/pdfmake@^0.3.6":
+  version "0.3.6"
+  resolved "https://registry.yarnpkg.com/@types/pdfmake/-/pdfmake-0.3.6.tgz#4b5048f579faf91352b5464beb59a5bf7064671c"
+  integrity sha512-nyWKZ4dnhipg/9uhBmh8GQy+Q4NU61ur8bgPFoZdwfHMf6bms8KQWTNTQjcCsvHxe7CSjiCb1Tw6Ssbnew2MOQ==
+  dependencies:
+    "@types/node" "*"
+    "@types/pdfkit" "*"
 
 "@types/react-dom@^19":
   version "19.2.3"
@@ -1269,6 +1306,11 @@ baseline-browser-mapping@^2.9.0:
   version "2.9.2"
   resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.9.2.tgz#0ae89ec3e10e07c368b77def89db8044409461d1"
   integrity sha512-PxSsosKQjI38iXkmb3d0Y32efqyA0uW4s41u4IVBsLlWLhCiYNpH/AfNOVWRqCQBlD8TFJTz6OUWNd4DFJCnmw==
+
+brotli@^2.2.0:
+  version "2.2.0"
+  resolved "https://registry.yarnpkg.com/brotli/-/brotli-2.2.0.tgz#dbfd9fe6e81bd48532a090c186e6d28411499c2d"
+  integrity sha512-rgAdFn9g2B2bY1zSaojrjamA6aa7zrt8iFfGr4rziJv6aCg2CT5beDXo15vXv+tM3qRI6kiOPfZOUtfaLCK/8w==
 
 browserslist@^4.27.0:
   version "4.28.1"
@@ -1434,6 +1476,11 @@ detect-node-es@^1.1.0:
   resolved "https://registry.yarnpkg.com/detect-node-es/-/detect-node-es-1.1.0.tgz#163acdf643330caa0b4cd7c21e7ee7755d6fa493"
   integrity sha512-ypdmJU/TbBby2Dxibuv7ZLW3Bs1QEmM7nHjEANfohJLvE0XVujisn1qPJcZxg+qDucsr+bP6fLD1rPS3AhJ7EQ==
 
+dfa@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/dfa/-/dfa-2.0.0.tgz#42cad47b92e68cfce7958985fae349daaf024f19"
+  integrity sha512-4Z/ig4JY/6CyXaPvkjuJu7q5+6SikugixA/1wf/52A9Z+WOJr8NFKd60pv6KCwsdVdDmCCE3JrGwPFYxNcw8xw==
+
 dom-helpers@^5.0.1:
   version "5.2.1"
   resolved "https://registry.yarnpkg.com/dom-helpers/-/dom-helpers-5.2.1.tgz#d9400536b2bf8225ad98fe052e029451ac40e902"
@@ -1524,10 +1571,27 @@ fast-equals@^5.0.1:
   resolved "https://registry.yarnpkg.com/fast-equals/-/fast-equals-5.3.3.tgz#e55f96198269278533348c22f1ab1a0fb957e22a"
   integrity sha512-/boTcHZeIAQ2r/tL11voclBHDeP9WPxLt+tyAbVSyyXuUFyh0Tne7gJZTqGbxnvj79TjLdCXLOY7UIPhyG5MTw==
 
+fflate@^0.8.3, fflate@^0.8.4:
+  version "0.8.4"
+  resolved "https://registry.yarnpkg.com/fflate/-/fflate-0.8.4.tgz#a30a20ba2cadec377d4a029cb9e530e9af10c880"
+  integrity sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==
+
 follow-redirects@^1.15.6:
   version "1.15.11"
   resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.15.11.tgz#777d73d72a92f8ec4d2e410eb47352a56b8e8340"
   integrity sha512-deG2P0JfjrTxl50XGCDyfI97ZGVCxIpfKYmfyrQ54n5FO/0gfIES8C/Psl6kWVDolizcaaxZJnTS0QSMxvnsBQ==
+
+fontkit@^3.0.0:
+  version "3.1.1"
+  resolved "https://registry.yarnpkg.com/fontkit/-/fontkit-3.1.1.tgz#c9fd809986f481695bee2c6b0f3181a7889304b3"
+  integrity sha512-ztxqBijRfmdAWqz2hNaPxQizUei5PiSBX/wuE9zbBpreOmyUMIyemE74PVjO7uxK5Dly4kTIpddC2fqIwqt+OA==
+  dependencies:
+    brotli "^2.2.0"
+    dfa "^2.0.0"
+    fflate "^0.8.4"
+    restructure "^3.0.2"
+    unicode-properties "^2.0.2"
+    unicode-trie "^3.0.0"
 
 form-data@^4.0.4:
   version "4.0.5"
@@ -1702,6 +1766,13 @@ lightningcss@1.30.2:
     lightningcss-win32-arm64-msvc "1.30.2"
     lightningcss-win32-x64-msvc "1.30.2"
 
+linebreak@^2.0.0, linebreak@^2.1.0:
+  version "2.2.0"
+  resolved "https://registry.yarnpkg.com/linebreak/-/linebreak-2.2.0.tgz#91b3360a69ffa0c98454c962f545b8050301af87"
+  integrity sha512-9Unc1KSp/iHJ1coR/CXVTuu99AoEjsnYq3W1Yn1Vevlq+m3DETyvD2aBbZquzzAl5hzBhlUY1GG5z9bi6UiQBQ==
+  dependencies:
+    unicode-trie "^3.0.0"
+
 lodash@^4.17.21:
   version "4.17.21"
   resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.21.tgz#679591c564c3bffaae8454cf0b3df370c3d6911c"
@@ -1789,10 +1860,40 @@ object-assign@^4.1.1:
   resolved "https://registry.yarnpkg.com/object-assign/-/object-assign-4.1.1.tgz#2109adc7965887cfc05cbbd442cac8bfbb360863"
   integrity sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==
 
+pdfkit@^0.21.0:
+  version "0.21.0"
+  resolved "https://registry.yarnpkg.com/pdfkit/-/pdfkit-0.21.0.tgz#890c1d4449302c728f7c13e22b1664ec29ae494f"
+  integrity sha512-AMqXGfsLVac+x/OwXY7cGcRMbztphIYm1MZ4kIerVUKU9fja6pA2pxOm2bwKisutu7Gg/4YT2thz2OrNNFYmzg==
+  dependencies:
+    "@noble/ciphers" "^2.4.0"
+    "@noble/hashes" "^2.4.0"
+    fflate "^0.8.3"
+    fontkit "^3.0.0"
+    linebreak "^2.0.0"
+    png-js "^3.0.0"
+
+pdfmake@^0.3.16:
+  version "0.3.16"
+  resolved "https://registry.yarnpkg.com/pdfmake/-/pdfmake-0.3.16.tgz#4064bc2cf95906a51f227a99f4c6a00972ae0389"
+  integrity sha512-wrdckurUpvIl8xcROjIoC1bCN5/t8+sezUR2yeKYqS+QE7HDWFom5acWmWEKZ5V1sIq5k/jCc68qvg+G1qzI/w==
+  dependencies:
+    "@noble/hashes" "^2.4.0"
+    "@pdfmake/svg-to-pdfkit" "~0.2.0"
+    linebreak "^2.1.0"
+    pdfkit "^0.21.0"
+    xmldoc "^2.0.3"
+
 picocolors@^1.0.0, picocolors@^1.1.1:
   version "1.1.1"
   resolved "https://registry.yarnpkg.com/picocolors/-/picocolors-1.1.1.tgz#3d321af3eab939b083c8f929a1d12cda81c26b6b"
   integrity sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==
+
+png-js@^3.0.0:
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/png-js/-/png-js-3.2.0.tgz#35bf87201ec2ba9a00f7edd463b59d8e2b798465"
+  integrity sha512-lIzLljIegb24uAu6BSvetgOpkzCRCi7P80R7CYQpdywbjR3/PDxi7mCode4+e5gLx4Bw1RxycMHNVAVHe9NmHQ==
+  dependencies:
+    fflate "^0.8.3"
 
 postcss-value-parser@^4.2.0:
   version "4.2.0"
@@ -1939,6 +2040,16 @@ recharts@2.15.4:
     tiny-invariant "^1.3.1"
     victory-vendor "^36.6.8"
 
+restructure@^3.0.2:
+  version "3.0.2"
+  resolved "https://registry.yarnpkg.com/restructure/-/restructure-3.0.2.tgz#e6b2fad214f78edee21797fa8160fef50eb9b49a"
+  integrity sha512-gSfoiOEA0VPE6Tukkrr7I0RBdE0s7H1eFCDBk05l1KIQT1UIKNc5JZy6jdyW6eYH3aR3g5b3PuL77rq0hvwtAw==
+
+sax@^1.4.3:
+  version "1.8.1"
+  resolved "https://registry.yarnpkg.com/sax/-/sax-1.8.1.tgz#15ead9f64ca92bd97beae32dca8ed8010a93f9ca"
+  integrity sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==
+
 scheduler@^0.27.0:
   version "0.27.0"
   resolved "https://registry.yarnpkg.com/scheduler/-/scheduler-0.27.0.tgz#0c4ef82d67d1e5c1e359e8fc76d3a87f045fe5bd"
@@ -2045,6 +2156,25 @@ undici-types@~6.21.0:
   resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-6.21.0.tgz#691d00af3909be93a7faa13be61b3a5b50ef12cb"
   integrity sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==
 
+undici-types@~8.9.0:
+  version "8.9.0"
+  resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-8.9.0.tgz#e240d97c8b5d85e5347ce73d25865c7906c1ec9f"
+  integrity sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==
+
+unicode-properties@^2.0.2:
+  version "2.0.2"
+  resolved "https://registry.yarnpkg.com/unicode-properties/-/unicode-properties-2.0.2.tgz#c7dbb7cdca5072503218f9e52e823e63f5dd2fe0"
+  integrity sha512-7MWOxBC6aT/+xeMKjdnp3GEuAMLmu0uRGD3jAN3PrGnjKynnellVkvQ6OYdeSIBwSdo67+zvgs1//7Qenb9iSA==
+  dependencies:
+    unicode-trie "^3.0.0"
+
+unicode-trie@^3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/unicode-trie/-/unicode-trie-3.0.0.tgz#1c8aa406bd8e1510baa7cf7c23e6cb65bebe9a33"
+  integrity sha512-Cy+7EIpopVQ7ZCVZ8dFo1fmTk1lHMNxY62SeEhxsVEmISZEryEGgKSLzz6z6pquJXXopamfpi2AzsDCJ7KmAOA==
+  dependencies:
+    fflate "^0.8.3"
+
 update-browserslist-db@^1.2.0:
   version "1.2.2"
   resolved "https://registry.yarnpkg.com/update-browserslist-db/-/update-browserslist-db-1.2.2.tgz#cfb4358afa08b3d5731a2ecd95eebf4ddef8033e"
@@ -2099,6 +2229,13 @@ victory-vendor@^36.6.8:
     d3-shape "^3.1.0"
     d3-time "^3.0.0"
     d3-timer "^3.0.1"
+
+xmldoc@^2.0.3:
+  version "2.0.3"
+  resolved "https://registry.yarnpkg.com/xmldoc/-/xmldoc-2.0.3.tgz#65b4226b753ea6cd4601f3f56d52338941d38380"
+  integrity sha512-6gRk4NY/Jvg67xn7OzJuxLRsGgiXBaPUQplVJ/9l99uIugxh4FTOewYz5ic8WScj7Xx/2WvhENiQKwkK9RpE4w==
+  dependencies:
+    sax "^1.4.3"
 
 zod@3.25.76:
   version "3.25.76"

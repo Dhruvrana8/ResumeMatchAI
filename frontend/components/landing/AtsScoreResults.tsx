@@ -1,20 +1,16 @@
 import { LinkedText } from "@/components/links/LinkedText";
 import { Progress } from "@/components/ui/progress";
 import type { AtsScoreResult } from "@/types/ats-score";
+import type { ReportSource } from "@/types/report";
 import { KeywordTags } from "./KeywordTags";
 import { Panel } from "./Panel";
 import { PersonalInformation } from "./PersonalInformation";
+import { ResultsHeading } from "./ResultsHeading";
 import { ScoreCard } from "./ScoreCard";
-import { ATS_THRESHOLDS, getScoreTone } from "./score-tone";
+import { ATS_THRESHOLDS, ATS_VERDICTS, getScoreTone } from "./score-tone";
 import { landingStrings } from "./strings";
 
 const strings = landingStrings.atsScore;
-
-const VERDICTS = {
-  success: strings.good,
-  warning: strings.average,
-  error: strings.poor,
-};
 
 function NotFound() {
   return <p className="text-sm text-muted-foreground">{strings.notFound}</p>;
@@ -60,19 +56,24 @@ function Entries({ items }: { items: Entry[] }) {
   );
 }
 
-export function AtsScoreResults({ results }: { results: AtsScoreResult }) {
+interface AtsScoreResultsProps {
+  results: AtsScoreResult;
+  source: ReportSource;
+}
+
+export function AtsScoreResults({ results, source }: AtsScoreResultsProps) {
   const { ats_score, breakdown, personal_information, skills } = results;
   const tone = getScoreTone(ats_score, ATS_THRESHOLDS);
 
   return (
     <div className="space-y-6 pb-10">
-      <h2 className="type-section-title">{landingStrings.jobMatch.heading}</h2>
+      <ResultsHeading results={results} source={source} />
       <div className="grid gap-4 md:grid-cols-3">
         <ScoreCard
           title={strings.title}
           score={ats_score}
           tone={tone}
-          verdict={VERDICTS[tone]}
+          verdict={ATS_VERDICTS[tone]}
         />
 
         <div className="md:col-span-2">

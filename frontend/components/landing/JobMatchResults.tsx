@@ -1,18 +1,18 @@
 import { ChevronDown } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { JobMatchResult } from "@/types/ats-score";
+import type { ReportSource } from "@/types/report";
 import { KeywordTags } from "./KeywordTags";
+import { ResultsHeading } from "./ResultsHeading";
 import { ScoreCard } from "./ScoreCard";
-import { getScoreTone, JOB_MATCH_THRESHOLDS } from "./score-tone";
+import {
+  getScoreTone,
+  JOB_MATCH_THRESHOLDS,
+  JOB_MATCH_VERDICTS,
+} from "./score-tone";
 import { landingStrings } from "./strings";
 
 const strings = landingStrings.jobMatch;
-
-const VERDICTS = {
-  success: strings.good,
-  warning: strings.average,
-  error: strings.poor,
-};
 
 interface MetricProps {
   label: string;
@@ -75,7 +75,12 @@ function KeywordGroup({ title, items, status, hint }: KeywordGroupProps) {
   );
 }
 
-export function JobMatchResults({ results }: { results: JobMatchResult }) {
+interface JobMatchResultsProps {
+  results: JobMatchResult;
+  source: ReportSource;
+}
+
+export function JobMatchResults({ results, source }: JobMatchResultsProps) {
   const { ats_score, keyword_match, formatting_score } = results;
   const { matched_count, total_keywords, matched_keywords, missing_keywords } =
     keyword_match;
@@ -83,14 +88,14 @@ export function JobMatchResults({ results }: { results: JobMatchResult }) {
 
   return (
     <div className="space-y-6 pb-10">
-      <h2 className="type-section-title">{strings.heading}</h2>
+      <ResultsHeading results={results} source={source} />
 
       <div className="grid gap-4 md:grid-cols-3">
         <ScoreCard
           title={strings.title}
           score={ats_score}
           tone={tone}
-          verdict={VERDICTS[tone]}
+          verdict={JOB_MATCH_VERDICTS[tone]}
         />
         <div className="grid gap-4 md:col-span-2">
           <Metric

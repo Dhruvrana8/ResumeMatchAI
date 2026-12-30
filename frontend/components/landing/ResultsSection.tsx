@@ -1,4 +1,5 @@
 import type { ExtractedProfileResult, JobMatchResult } from "@/types/ats-score";
+import type { ReportSource } from "@/types/report";
 import { JobMatchResults } from "./JobMatchResults";
 import { KeywordTags } from "./KeywordTags";
 import { Panel } from "./Panel";
@@ -9,12 +10,15 @@ const strings = landingStrings.profile;
 
 interface ResultsSectionProps {
   results: JobMatchResult | ExtractedProfileResult | null;
+  source: ReportSource;
 }
 
-export function ResultsSection({ results }: ResultsSectionProps) {
+export function ResultsSection({ results, source }: ResultsSectionProps) {
   if (!results) return null;
 
-  if ("ats_score" in results) return <JobMatchResults results={results} />;
+  if ("ats_score" in results) {
+    return <JobMatchResults results={results} source={source} />;
+  }
 
   if ("personal_information" in results) {
     const { personal_information, skills } = results;
