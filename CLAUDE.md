@@ -66,6 +66,8 @@ Two different patterns coexist for calling the backend — know which one a give
 
 Long operations: `lib/progress.ts` (reducer) + `components/progress/OperationProgress.tsx`. Only real events move it: a percentage for the upload, an indeterminate bar with stages after that. `hooks/use-resume-analysis.ts` shows how to wire one up.
 
+PDF report: `lib/report/` builds it in the browser with `pdfmake`, loaded on click. `report-document.ts` returns plain data, so tests need no rendering. Keep its sections in step with `AtsScoreResults.tsx` and `JobMatchResults.tsx`.
+
 Links from resumes or LLM output are untrusted. Build every href with `lib/links.ts` and render with `components/links/` (`ContactValue` for a known field, `LinkedText` for running text, `TextLink` for a fixed URL). Use `next/link` for internal routes.
 
 **Design system:** read `frontend/DESIGN_SYSTEM.md` before any UI work. All colours, radii, shadows and type styles are tokens in `app/globals.css` with light and dark values; components never hardcode a colour or check which theme is active. Themes are managed by `next-themes` (`components/theme-provider.tsx`).

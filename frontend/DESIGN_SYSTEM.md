@@ -109,6 +109,8 @@ These classes set no colour. Labels and buttons use `text-sm font-medium`. Add `
 
 ### Documents
 
+The PDF report is built in `lib/report/`. Its colours are fixed in `report-styles.ts`. If you add a section to the results screen, add it to `report-document.ts` too.
+
 A future resume or PDF preview must keep the document's own colours. Put it on a fixed white page inside a themed frame, and never apply theme tokens to exported files.
 
 ## Theme management
