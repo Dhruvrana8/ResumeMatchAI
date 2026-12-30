@@ -51,6 +51,19 @@ export function toTel(value: string): string | null {
   return `tel:${text.startsWith("+") ? "+" : ""}${digits}`;
 }
 
+const CONTACT_HREFS: Record<string, (value: string) => string | null> = {
+  email: toMailto,
+  phone: toTel,
+  linkedin: toWebUrl,
+  github: toWebUrl,
+  portfolio: toWebUrl,
+};
+
+/** The href for a known contact field, or null if the value is not a link. */
+export function contactHref(field: string, value: string): string | null {
+  return CONTACT_HREFS[field]?.(value) ?? null;
+}
+
 /*
  * In running text, a name such as "Node.js" or "ASP.NET" looks like a domain.
  * So without a protocol or "www.", a link needs a common ending and a path, or

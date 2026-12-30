@@ -102,6 +102,17 @@ export const landingStrings = {
       "Add the ones that reflect your real experience, using the same wording.",
     none: "None",
   },
+  report: {
+    download: "Download PDF",
+    preparing: "Preparing PDF...",
+    failed: "The PDF could not be created. Please try again.",
+    title: "Resume ATS Report",
+    resume: (name: string) => `Resume: ${name}`,
+    analyzed: (date: string) => `Analyzed: ${date}`,
+    page: (page: number, count: number) => `Page ${page} of ${count}`,
+    fileLabel: "ATS report",
+    defaultName: "Resume",
+  },
   profile: {
     heading: "Extracted Profile",
     noTechnicalSkills: "No technical skills extracted",

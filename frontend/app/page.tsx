@@ -10,6 +10,7 @@ import { AtsScoreResults } from "@/components/landing/AtsScoreResults";
 import { landingStrings } from "@/components/landing/strings";
 import { OperationProgress } from "@/components/progress/OperationProgress";
 import { useResumeAnalysis } from "@/hooks/use-resume-analysis";
+import type { ReportSource } from "@/types/report";
 
 export default function Dashboard() {
   const [selectedMode, setSelectedMode] = useState<
@@ -19,6 +20,7 @@ export default function Dashboard() {
   const [file, setFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
   const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const [reportSource, setReportSource] = useState<ReportSource | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { progress, analyze, reset } = useResumeAnalysis();
   const isAnalyzing = progress.status === "running";
@@ -59,6 +61,7 @@ export default function Dashboard() {
     if (!results) return;
 
     setAnalysisResults(results);
+    setReportSource({ resumeName: file.name, analyzedAt: new Date() });
     setShowResults(true);
 
     // Scroll to results
@@ -110,12 +113,18 @@ export default function Dashboard() {
           onRetry={handleAnalyze}
         />
 
-        {showResults && analysisResults && (
+        {showResults && analysisResults && reportSource && (
           <div id="results-section" className="scroll-mt-20">
             {"breakdown" in analysisResults ? (
-              <AtsScoreResults results={analysisResults} />
+              <AtsScoreResults
+                results={analysisResults}
+                source={reportSource}
+              />
             ) : (
-              <ResultsSection results={analysisResults} />
+              <ResultsSection
+                results={analysisResults}
+                source={reportSource}
+              />
             )}
           </div>
         )}
