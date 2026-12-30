@@ -11,9 +11,9 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from . import messages
 from .controller import ResumeATSController, get_resume_ats_controller
+from .job_match import JobMatchController, get_job_match_controller
 from .progress import OnStage, ignore_stage, stream_events
 from .resume_pdf import MAX_FILE_BYTES
-from .utils import analyze_resume
 from database import get_db
 import logging
 
@@ -27,13 +27,19 @@ async def _analyze(
     job_description: str | None,
     mode: str,
     controller: ResumeATSController,
+    job_match: JobMatchController,
     on_stage: OnStage = ignore_stage,
 ):
     if mode == "resume_ats":
         # One extra byte is enough to detect a file over the limit.
         content = await file.read(MAX_FILE_BYTES + 1)
         return await controller.analyze(file.filename or "", content, on_stage)
-    return await analyze_resume(file, job_description, mode, on_stage)
+    if mode == "resume_vs_jd":
+        return await job_match.analyze(file, job_description or "", on_stage)
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=messages.INVALID_MODE.format(mode=mode),
+    )
 
 
 def _require_job_description(mode: str, job_description: str | None) -> None:
@@ -51,6 +57,7 @@ async def get_ats_score(
     mode: str = Form("resume_ats"),
     db: Session = Depends(get_db),
     controller: ResumeATSController = Depends(get_resume_ats_controller),
+    job_match: JobMatchController = Depends(get_job_match_controller),
 ):
     """
     Analyze resume based on the selected mode:
@@ -61,7 +68,9 @@ async def get_ats_score(
     _require_job_description(mode, job_description)
 
     try:
-        return await _analyze(file, job_description, mode, controller)
+        return await _analyze(
+            file, job_description, mode, controller, job_match
+        )
     except HTTPException as he:
         raise he
     except Exception as e:
@@ -78,6 +87,7 @@ async def stream_ats_score(
     job_description: str = Form(None),
     mode: str = Form("resume_ats"),
     controller: ResumeATSController = Depends(get_resume_ats_controller),
+    job_match: JobMatchController = Depends(get_job_match_controller),
 ):
     """
     Same analysis as /analyze, sent as newline-delimited JSON events:
@@ -89,7 +99,7 @@ async def stream_ats_score(
     return StreamingResponse(
         stream_events(
             lambda on_stage: _analyze(
-                file, job_description, mode, controller, on_stage
+                file, job_description, mode, controller, job_match, on_stage
             )
         ),
         media_type="application/x-ndjson",

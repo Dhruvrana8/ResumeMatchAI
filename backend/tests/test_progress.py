@@ -2,15 +2,15 @@
 
 import asyncio
 import json
-import time
 
 import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ats_score import llama_gateway, messages, progress, utils
+from ats_score import llama_gateway, messages, progress
 from ats_score.controller import ResumeATSController, get_resume_ats_controller
+from ats_score.job_match import JobMatchController, get_job_match_controller
 from ats_score.routes import router
 from exceptions import LLMTimeoutError
 from tests.test_resume_ats import RESUME, FakeGateway, make_pdf
@@ -21,6 +21,8 @@ def stream(content=None, gateway=None, **data):
     app.include_router(router)
     controller = ResumeATSController(gateway or FakeGateway())
     app.dependency_overrides[get_resume_ats_controller] = lambda: controller
+    job_match = JobMatchController(gateway or FakeGateway())
+    app.dependency_overrides[get_job_match_controller] = lambda: job_match
     return TestClient(app).post(
         "/ats_score/analyze/stream",
         files={"file": ("cv.pdf", content or make_pdf(RESUME))},
@@ -70,18 +72,59 @@ def test_failure_reports_its_status_and_hides_internals():
     assert (last["status"], last["detail"]) == (500, messages.INTERNAL_ERROR)
 
 
-def test_compare_mode_streams_and_stays_responsive(monkeypatch):
-    def slow_model(prompt):
-        time.sleep(0.2)
-        return '{"ats_score": 70}'
+class CompareGateway:
+    def __init__(self, **output):
+        self.output = {
+            "matched_keywords": ["Python", "python ", "Redis"],
+            "missing_keywords": ["Kafka", "redis", ""],
+            "formatting_score": 80,
+            "ats_score": 70,
+            **output,
+        }
 
-    monkeypatch.setattr(utils, "generate_response", slow_model)
+    async def generate_json(self, system, user, schema, on_text=None):
+        self.prompt = user
+        await asyncio.sleep(0.2)
+        return self.output
+
+
+def test_compare_mode_uses_the_gateway_and_counts_keywords(monkeypatch):
     monkeypatch.setattr(progress, "HEARTBEAT_SECONDS", 0.05)
-    result = events(stream(mode="resume_vs_jd", job_description="Python"))
+    gateway = CompareGateway()
+    result = events(
+        stream(
+            gateway=gateway,
+            mode="resume_vs_jd",
+            job_description="Kafka expert",
+        )
+    )
     stages = [e["stage"] for e in result if e["type"] == "stage"]
     assert stages == ["extracting", "comparing"]
-    assert {"type": "ping"} in result  # the model did not block the loop
-    assert result[-1] == {"type": "result", "result": {"ats_score": 70}}
+    assert {"type": "ping"} in result
+    assert result[-1]["result"] == {
+        "ats_score": 70,
+        "keyword_match": {
+            "matched_count": 2,
+            "total_keywords": 3,
+            "matched_keywords": ["Python", "Redis"],
+            "missing_keywords": ["Kafka"],
+        },
+        "formatting_score": 80,
+    }
+    assert "JANE DOE" in gateway.prompt
+    assert "Kafka expert" in gateway.prompt
+
+
+def test_compare_mode_rejects_unusable_output():
+    gateway = CompareGateway(ats_score=900)
+    last = events(
+        stream(gateway=gateway, mode="resume_vs_jd", job_description="Python")
+    )[-1]
+    assert (last["status"], last["detail"]) == (502, messages.LLM_BAD_RESPONSE)
+
+
+def test_unknown_mode_is_rejected():
+    assert events(stream(mode="nope"))[-1]["status"] == 400
 
 
 def test_compare_mode_needs_a_job_description():
