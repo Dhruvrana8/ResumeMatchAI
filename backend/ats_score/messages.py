@@ -18,6 +18,8 @@ LLM_UNAVAILABLE = (
 LLM_TIMEOUT = "The resume analysis took too long. Please try again."
 LLM_BAD_RESPONSE = "The model returned an unusable analysis. Please try again."
 
+NO_TEXT = "Could not extract text from resume."
+INVALID_MODE = "Invalid mode: {mode}"
 INTERNAL_ERROR = "Internal server error during analysis."
 JOB_DESCRIPTION_REQUIRED = (
     "Job description is required for 'resume_vs_jd' mode."

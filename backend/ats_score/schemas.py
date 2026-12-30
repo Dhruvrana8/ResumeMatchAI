@@ -72,6 +72,16 @@ class ResumeATSResponse(ResumeProfile):
     strengths: List[str]
     improvements: List[str]
 
+class LLMJobMatch(BaseModel):
+    """What the LLM must return when comparing with a job description.
+
+    The keywords come first so the scores are based on them.
+    """
+    matched_keywords: List[str] = Field(max_length=30)
+    missing_keywords: List[str] = Field(max_length=30)
+    formatting_score: int = Field(ge=0, le=100)
+    ats_score: int = Field(ge=0, le=100)
+
 class KeywordMatch(BaseModel):
     matched_count: int
     total_keywords: int

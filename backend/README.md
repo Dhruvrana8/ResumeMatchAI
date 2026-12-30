@@ -6,8 +6,7 @@ FastAPI service for ResumeMatchAI. It provides JWT authentication and LLM-based 
 
 - Python 3.12 and [`uv`](https://docs.astral.sh/uv/)
 - PostgreSQL
-- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) and a chat model in GGUF format, for `resume_ats` mode
-- A Hugging Face token with access to `meta-llama/Llama-3.2-3B-Instruct`, for `resume_vs_jd` mode
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) and a chat model in GGUF format, for both analysis modes
 
 ## Setup
 
@@ -17,7 +16,7 @@ Create the database. The app connects to it at startup and creates its tables.
 createdb resumematch_db
 ```
 
-Start the two model servers, each in its own terminal. Only `resume_ats` mode uses them.
+Start the two model servers, each in its own terminal. Both modes use the chat model. Only `resume_ats` mode uses the embedding model.
 
 ```bash
 llama-server -m <chat-model>.gguf -c 16384 -np 1 --port 8080
@@ -48,7 +47,6 @@ Set these variables in the environment or in `backend/.env`. Do not commit `.env
 | `LLAMA_CPP_URL` | `http://localhost:8080` | Chat model server |
 | `LLAMA_CPP_EMBEDDING_URL` | `http://localhost:8081` | Embedding model server |
 | `LLAMA_CPP_TIMEOUT` | `300` | llama.cpp timeout in seconds |
-| `HUGGING_FACE_API` | none | Hugging Face token for `resume_vs_jd` mode |
 
 ## API
 
@@ -114,9 +112,7 @@ Accepts text-based PDFs of up to 5 MB, 10 pages and 30,000 characters. The resum
 
 ### `resume_vs_jd`
 
-Accepts PDF, DOCX and TXT files. `llm.py` loads `meta-llama/Llama-3.2-3B-Instruct` through Transformers on the first request and runs it on CUDA, MPS or CPU. The first request is slow because it may download the model. The prompt uses the first 10,000 characters of the resume and the first 5,000 of the job description.
-
-The model's output is not constrained to a schema. `utils.py` extracts the JSON from it, and the request fails if that is not possible.
+Accepts PDF, DOCX and TXT files. `job_match.py` sends the first 10,000 characters of the resume and the first 5,000 of the job description to the same chat model, through `llama_gateway.py`. The output is constrained to the `LLMJobMatch` schema. The model sorts the keywords and gives both scores. The code removes duplicate keywords and counts them.
 
 ## Project structure
 

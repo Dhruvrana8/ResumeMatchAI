@@ -45,8 +45,7 @@ ResumeMatchAI/
 - Python 3.12 and [`uv`](https://docs.astral.sh/uv/)
 - Node.js and [`pnpm`](https://pnpm.io/)
 - PostgreSQL
-- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) and a chat model in GGUF format, for the resume ATS score
-- A Hugging Face token with access to `meta-llama/Llama-3.2-3B-Instruct`, for the job description comparison
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) and a chat model in GGUF format, for both analysis modes
 
 ### 1. Database
 
@@ -58,14 +57,14 @@ createdb resumematch_db
 
 ### 2. Model servers
 
-The resume ATS score needs two local llama.cpp servers. Run each one in its own terminal:
+The analysis needs two local llama.cpp servers. Run each one in its own terminal:
 
 ```bash
 llama-server -m <chat-model>.gguf -c 16384 -np 1 --port 8080
 llama-server -hf CompendiumLabs/bge-small-en-v1.5-gguf:Q8_0 --embedding --port 8081
 ```
 
-The job description comparison does not use these servers. It downloads and loads its Llama model through Transformers on first use.
+The job description comparison uses only the first one, the chat model.
 
 ### 3. Backend
 
@@ -100,7 +99,6 @@ The backend reads these variables from the environment or from `backend/.env`:
 | `LLAMA_CPP_URL` | `http://localhost:8080` | Chat model server |
 | `LLAMA_CPP_EMBEDDING_URL` | `http://localhost:8081` | Embedding model server |
 | `LLAMA_CPP_TIMEOUT` | `300` | llama.cpp timeout in seconds |
-| `HUGGING_FACE_API` | none | Hugging Face token for the job description comparison |
 
 S3 upload also needs `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `S3_BUCKET_NAME` once it is re-enabled. `AWS_REGION` defaults to `us-east-1`.
 
@@ -134,7 +132,7 @@ cd frontend && pnpm test        # link and progress logic
 
 ## 🛠️ Technology Stack
 
-- **Backend**: FastAPI, SQLAlchemy, PostgreSQL, pdfplumber, llama.cpp, Transformers (Llama 3.2 3B Instruct)
+- **Backend**: FastAPI, SQLAlchemy, PostgreSQL, pdfplumber, llama.cpp
 - **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/Radix UI
 
 See [`frontend/DESIGN_SYSTEM.md`](frontend/DESIGN_SYSTEM.md) before changing the UI.
